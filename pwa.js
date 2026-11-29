@@ -1,1 +1,1 @@
-if('serviceWorker' in navigator&&window.isSecureContext){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('UniECO: PWA no registrada',e)));}
+if('serviceWorker' in navigator&&window.isSecureContext){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(e=>console.warn('UniECO: PWA no registrada',e)));}

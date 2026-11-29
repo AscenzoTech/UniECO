@@ -1,4 +1,4 @@
-/* UniECO v0.1.0 — DEMOSTRACIÓN local, sin autenticación real. */
+/* UniECO — estado local de desarrollo. No constituye autenticación real. */
 (()=>{const key='unieco.demo.v1',session='unieco.demo.session';const initial={seconds:0,duration:0,completedVideo:false,grade:null};
 function load(){try{return {...initial,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(_){return {...initial}}}
 function save(p){const n={...load(),...p};localStorage.setItem(key,JSON.stringify(n));return n}

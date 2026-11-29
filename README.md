@@ -28,3 +28,8 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 - Se conservan credenciales ficticias, datos locales, captura de audio, evaluación sintética, avance, iconos, PWA y barrera de IA. El sitio es público; el acceso local no es una autenticación real. No introducir credenciales o datos reales.
 - El botón Restablecer avance se conserva para desarrollo, con confirmación. Credenciales de desarrollo: 000000 / demo. No se modificaron servicios externos.
 - Caché estática versionada v012. Reversión: revertir el commit de esta versión; versión previa 8d8bb43c299edd2464d22d9e4670ea16e1dacadf.
+
+## V0.1.3 — 29 noviembre 2026
+- Se eliminan las referencias restantes al laboratorio y entorno de pruebas de todos los mensajes visibles, incluidos los errores dinámicos del aula. Se mantienen los identificadores del protocolo del servidor y los controles existentes.
+- Se actualiza la caché PWA a v013 y se evita la caché HTTP al solicitar recursos actuales; se conserva el respaldo sin conexión. La información técnica sobre el estado del proyecto permanece aquí.
+- Sin cambios en autenticación, progreso, evaluación, micrófono o conexiones de IA. Reversión: revertir el commit de esta versión; anterior b2d1c2ae029a31dcc59f278bad6fc3e287a65d8e.
