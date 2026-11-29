@@ -42,3 +42,6 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 
 ## V0.1.6 — 29 noviembre 2026
 - Portal con siete cursos iniciales: cinco pendientes y dos concluidos. Recuento derivado del estado y orden dinámico; los concluidos quedan al final, con estilo atenuado, calificación y sin enlace ni botón de ingreso. Se conserva el avance anterior de Bienvenida a ECO. Los cuatro cursos nuevos pendientes aún no tienen contenido asociado; no se reutiliza indebidamente el video de Inducción. Sus títulos y la segunda calificación inicial son ejemplos de interfaz, no registros oficiales. Caché v016. Reversión: revertir este commit; versión previa 5a6be6fc4a2b3e185df5e19fd25a8afca29c07dd.
+
+## V0.1.7 — 29 noviembre 2026
+- Botón Cerrar sesión trasladado al extremo derecho de la barra superior gris azulada de Mis Cursos ECO, con estilo discreto y tamaño reducido. Se conserva su acción y se muestra únicamente al validar acceso. Caché v017. Reversión: revertir este commit; versión previa 0c9670d6330e76d361c4e4941f0e8f4ccbd9572f.
