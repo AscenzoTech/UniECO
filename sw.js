@@ -1,0 +1,6 @@
+/* UniECO V0.1.1: solo recursos estáticos, sin caché de datos ni servicios externos. */
+const NAME='unieco-static-v011';
+const STATIC=['./index.html','./mis-cursos.html','./aula.html','./evaluacion.html','./estilos.css','./demo.js','./pwa.js','./aula-config.js','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./Instructor_Virtual_ECO_logo_transparente.webp'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(NAME).then(c=>c.addAll(STATIC)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('unieco-static-')&&k!==NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;const allowed=STATIC.some(p=>new URL(p,self.registration.scope).pathname===u.pathname);if(!allowed&&u.pathname!==new URL(self.registration.scope).pathname)return;e.respondWith(fetch(e.request).catch(async()=>{const c=await caches.open(NAME);const path=u.pathname===new URL(self.registration.scope).pathname?'./index.html':u.pathname;return (await c.match(new URL(path,self.registration.scope).href,{ignoreSearch:true}))||Response.error()}))});
