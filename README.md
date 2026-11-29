@@ -39,3 +39,6 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 
 ## V0.1.5 — 29 noviembre 2026
 - Personalización del nombre visible del perfil de desarrollo a solicitud del usuario. Sin cambios en las credenciales, la asignación de cursos ni el almacenamiento. Caché v015. Reversión: revertir este commit; versión previa 1b429cf370280b1308033087677946790bcd4995.
+
+## V0.1.6 — 29 noviembre 2026
+- Portal con siete cursos iniciales: cinco pendientes y dos concluidos. Recuento derivado del estado y orden dinámico; los concluidos quedan al final, con estilo atenuado, calificación y sin enlace ni botón de ingreso. Se conserva el avance anterior de Bienvenida a ECO. Los cuatro cursos nuevos pendientes aún no tienen contenido asociado; no se reutiliza indebidamente el video de Inducción. Sus títulos y la segunda calificación inicial son ejemplos de interfaz, no registros oficiales. Caché v016. Reversión: revertir este commit; versión previa 5a6be6fc4a2b3e185df5e19fd25a8afca29c07dd.
