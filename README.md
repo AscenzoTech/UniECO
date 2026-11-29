@@ -36,3 +36,6 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 
 ## V0.1.4 — 29 noviembre 2026
 - Eliminado el botón Restablecer avance y su controlador de Mis Cursos ECO. La pantalla del alumno no incluye herramientas de desarrollo ni acciones de reinicio académico. Se conserva el progreso local y los demás controles. Caché v014. Reversión: revertir este commit; versión previa ea2bceb9402d56228f49173759d7891e84e24baf.
+
+## V0.1.5 — 29 noviembre 2026
+- Personalización del nombre visible del perfil de desarrollo a solicitud del usuario. Sin cambios en las credenciales, la asignación de cursos ni el almacenamiento. Caché v015. Reversión: revertir este commit; versión previa 1b429cf370280b1308033087677946790bcd4995.
