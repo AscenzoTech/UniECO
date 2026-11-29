@@ -45,3 +45,6 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 
 ## V0.1.7 — 29 noviembre 2026
 - Botón Cerrar sesión trasladado al extremo derecho de la barra superior gris azulada de Mis Cursos ECO, con estilo discreto y tamaño reducido. Se conserva su acción y se muestra únicamente al validar acceso. Caché v017. Reversión: revertir este commit; versión previa 0c9670d6330e76d361c4e4941f0e8f4ccbd9572f.
+
+## V0.1.8 — 29 noviembre 2026
+- Botón Cerrar sesión con estilo local independiente: transparente, borde blanco tenue, 26 px de alto y texto 11 px. Barra superior flex local. URL de CSS versionada y caché v018 para reducir inconsistencias de versiones. No se alteran otras acciones ni estilos. Reversión: revertir este commit; versión previa 9fb021c50124e673f50852cf4a9a48edeba23c11.
