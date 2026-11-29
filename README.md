@@ -33,3 +33,6 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 - Se eliminan las referencias restantes al laboratorio y entorno de pruebas de todos los mensajes visibles, incluidos los errores dinámicos del aula. Se mantienen los identificadores del protocolo del servidor y los controles existentes.
 - Se actualiza la caché PWA a v013 y se evita la caché HTTP al solicitar recursos actuales; se conserva el respaldo sin conexión. La información técnica sobre el estado del proyecto permanece aquí.
 - Sin cambios en autenticación, progreso, evaluación, micrófono o conexiones de IA. Reversión: revertir el commit de esta versión; anterior b2d1c2ae029a31dcc59f278bad6fc3e287a65d8e.
+
+## V0.1.4 — 29 noviembre 2026
+- Eliminado el botón Restablecer avance y su controlador de Mis Cursos ECO. La pantalla del alumno no incluye herramientas de desarrollo ni acciones de reinicio académico. Se conserva el progreso local y los demás controles. Caché v014. Reversión: revertir este commit; versión previa ea2bceb9402d56228f49173759d7891e84e24baf.
