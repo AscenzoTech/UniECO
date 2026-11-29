@@ -22,3 +22,9 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 - Icono de app aprobado por el usuario (propuesta gráfica, no sustituto de logotipos oficiales), PNG 180/192/512. Manifest, apple touch icon, service worker restringido a archivos estáticos. No cachear APIs ni datos privados. Prueba de instalación pendiente en dispositivos reales.
 - Conserva la evaluación sintética y los datos ficticios. No constituye autenticación ni acreditación oficial.
 - Reversión: revertir el commit de V0.1.1; versión previa a7a52ba3b1783c4560428eedb793abe801edcba2. Repositorios fuente intactos.
+
+## V0.1.2 — 29 noviembre 2026
+- Limpieza de textos de demostración en acceso, cursos, aula y evaluación. Estado técnico únicamente en esta documentación; si el instructor no está conectado, se informa en una línea operativa, sin simular respuestas.
+- Se conservan credenciales ficticias, datos locales, captura de audio, evaluación sintética, avance, iconos, PWA y barrera de IA. El sitio es público; el acceso local no es una autenticación real. No introducir credenciales o datos reales.
+- El botón Restablecer avance se conserva para desarrollo, con confirmación. Credenciales de desarrollo: 000000 / demo. No se modificaron servicios externos.
+- Caché estática versionada v012. Reversión: revertir el commit de esta versión; versión previa 8d8bb43c299edd2464d22d9e4670ea16e1dacadf.
