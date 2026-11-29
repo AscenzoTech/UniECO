@@ -1,5 +1,6 @@
 /* UniECO — estado local de desarrollo. No constituye autenticación real. */
-(()=>{const key='unieco.demo.v1',session='unieco.demo.session';const initial={seconds:0,duration:0,completedVideo:false,grade:null};
+(()=>{const key='unieco.demo.v1',session='unieco.demo.session';const initial={seconds:0,duration:0,completedVideo:true,grade:null};
+try{const marker='unieco.induction.exam-ready.v020';if(!localStorage.getItem(marker)){const prior=JSON.parse(localStorage.getItem(key)||'{}');localStorage.setItem(key,JSON.stringify({...initial,...prior,completedVideo:true,grade:null}));localStorage.setItem(marker,'1');}}catch(_){}
 function load(){try{return {...initial,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(_){return {...initial}}}
 function save(p){const n={...load(),...p};localStorage.setItem(key,JSON.stringify(n));return n}
 window.UE={load,save,enter(){sessionStorage.setItem(session,'1')},active(){return sessionStorage.getItem(session)==='1'},logout(){sessionStorage.removeItem(session)},guard(){if(sessionStorage.getItem(session)!=='1'){location.replace('./index.html');return false}return true},course:'demo-induccion',progress(){const p=load();return p.completedVideo?100:p.duration?Math.min(99,Math.floor(100*p.seconds/p.duration)):0},reset(){localStorage.removeItem(key)}}})();

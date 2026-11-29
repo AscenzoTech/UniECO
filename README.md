@@ -51,3 +51,8 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 
 ## V0.1.9 — 29 noviembre 2026
 - Acciones de los cursos en gris claro, texto gris oscuro, borde tenue y tamaño compacto. Estilo limitado a las tarjetas de cursos y duplicado localmente para evitar inconsistencias por caché. Se conserva la lógica de ingreso, cierre de sesión y cursos concluidos. Caché v019. Reversión: revertir este commit; versión previa 5fc596385eeda2a97c43838132c5b3d95425f75a.
+
+## V0.2.0 — 29 noviembre 2026
+- Bienvenida a ECO se inicializa una vez como video completado, evaluación pendiente, a petición del usuario. Se reemplaza solo la calificación local previa de ese curso durante esta inicialización. Se mantiene la opción de volver a reproducir el video. El menú de cierre se muestra sin depender de YouTube.
+- Evaluación reutiliza cinco preguntas generales del examen previo de Inducción (blob 4953a4199149f53ef51d0da795c0e24e2ede32c2), selección de ejemplo para definir formato; no es el banco definitivo de Bienvenida y no se copia el banco completo. Una pregunta por pantalla, cuatro opciones, orden aleatorio de opciones, progreso, navegación, validación de todas las respuestas, confirmación de envío, cálculo /100, guardado local y regreso a Mis Cursos. Los resultados no se revelan durante el examen. Sin repetición desde el portal tras concluir. No hay datos ni acreditación oficial; la evaluación segura requerirá servidor.
+- Se conserva la opción de dialogar con el instructor; la IA real permanece sin conexión autorizada. Caché v020. Reversión: revertir el commit; versión previa 552fbd4a35c724e6d595d15ddf7a6f59a21c53d1. El estado local migrado no se revierte automáticamente.

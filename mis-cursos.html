@@ -25,7 +25,7 @@ const bar=create('div','bar');bar.setAttribute('role','progressbar');bar.setAttr
 const row=create('div','row course-status');const state=complete?'Concluido':c.videoFinished?'Evaluación pendiente':c.progress?'En proceso':'Pendiente';row.append(create('span','muted',state),create('strong','',c.progress+'%'));card.append(row);
 const footer=create('div','row course-footer');
 if(complete){footer.append(create('span','course-grade','Calificación: '+c.grade+' / 100'));}
-else{const label=c.videoFinished?'Continuar a evaluación':c.progress?'Continuar curso':'Iniciar curso';if(c.available){const link=create('a','button course-action',label);link.href='./aula.html?curso='+encodeURIComponent(c.id);footer.append(link);}else{const btn=create('button','button course-action',label);btn.type='button';const notice=create('span','muted course-notice');notice.setAttribute('role','status');btn.addEventListener('click',()=>{notice.textContent='Contenido no disponible.'});footer.append(btn,notice);}}
+else{const label=c.videoFinished?'Continuar curso':c.progress?'Continuar curso':'Iniciar curso';if(c.available){const link=create('a','button course-action',label);link.href='./aula.html?curso='+encodeURIComponent(c.id);footer.append(link);}else{const btn=create('button','button course-action',label);btn.type='button';const notice=create('span','muted course-notice');notice.setAttribute('role','status');btn.addEventListener('click',()=>{notice.textContent='Contenido no disponible.'});footer.append(btn,notice);}}
 card.append(footer);$('course-list').append(card);
 }
 $('logout').hidden=false;$('logout').onclick=()=>{UE.logout();location.replace('./index.html')};$('portal').hidden=false;
