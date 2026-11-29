@@ -1,0 +1,5 @@
+/* UniECO v0.1.0 — DEMOSTRACIÓN local, sin autenticación real. */
+(()=>{const key='unieco.demo.v1',session='unieco.demo.session';const initial={seconds:0,duration:0,completedVideo:false,grade:null};
+function load(){try{return {...initial,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(_){return {...initial}}}
+function save(p){const n={...load(),...p};localStorage.setItem(key,JSON.stringify(n));return n}
+window.UE={load,save,enter(){sessionStorage.setItem(session,'1')},active(){return sessionStorage.getItem(session)==='1'},logout(){sessionStorage.removeItem(session)},guard(){if(sessionStorage.getItem(session)!=='1'){location.replace('./index.html');return false}return true},course:'demo-induccion',progress(){const p=load();return p.completedVideo?100:p.duration?Math.min(99,Math.floor(100*p.seconds/p.duration)):0},reset(){localStorage.removeItem(key)}}})();
