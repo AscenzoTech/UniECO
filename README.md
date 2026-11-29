@@ -48,3 +48,6 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 
 ## V0.1.8 — 29 noviembre 2026
 - Botón Cerrar sesión con estilo local independiente: transparente, borde blanco tenue, 26 px de alto y texto 11 px. Barra superior flex local. URL de CSS versionada y caché v018 para reducir inconsistencias de versiones. No se alteran otras acciones ni estilos. Reversión: revertir este commit; versión previa 9fb021c50124e673f50852cf4a9a48edeba23c11.
+
+## V0.1.9 — 29 noviembre 2026
+- Acciones de los cursos en gris claro, texto gris oscuro, borde tenue y tamaño compacto. Estilo limitado a las tarjetas de cursos y duplicado localmente para evitar inconsistencias por caché. Se conserva la lógica de ingreso, cierre de sesión y cursos concluidos. Caché v019. Reversión: revertir este commit; versión previa 5fc596385eeda2a97c43838132c5b3d95425f75a.
