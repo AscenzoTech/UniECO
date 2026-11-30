@@ -104,8 +104,7 @@ window.UE={
  }
 };
 document.querySelector('.header-tools .tag').textContent=tema.titulo;
-document.querySelector('a[href="./mis-cursos.html"]').href='./induccion.html';
-document.querySelector('a[href="./mis-cursos.html"]')?.textContent='← Temas de Inducción ECO';
+const linkTemas=document.querySelector('a[href="./mis-cursos.html"]');if(linkTemas){linkTemas.href='./induccion.html';linkTemas.textContent='← Temas de Inducción ECO';}
 const $=id=>document.getElementById(id);
 const LOCAL_TEST=true; // El backend real se habilitará únicamente después de validar su autorización.
 let localResume=false;
