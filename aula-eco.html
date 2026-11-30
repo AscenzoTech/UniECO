@@ -105,6 +105,16 @@ window.UE={
 };
 document.querySelector('.header-tools .tag').textContent=tema.titulo;
 const linkTemas=document.querySelector('a[href="./mis-cursos.html"]');if(linkTemas){linkTemas.href='./induccion.html';linkTemas.textContent='← Temas de Inducción ECO';}
+const adicionales=[['Manual',tema.manualUrl],['Presentación',tema.slidesUrl]].filter(([_,url])=>/^https:\/\//i.test(String(url||'')));
+if(adicionales.length&&linkTemas){
+ const recursos=document.createElement('div');recursos.style.cssText='display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 14px';
+ for(const [label,url] of adicionales){
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Abrir '+label;
+  a.style.cssText='font-size:13px;color:#415969;font-weight:650;text-decoration:underline';
+  recursos.append(a);
+ }
+ linkTemas.insertAdjacentElement('afterend',recursos);
+}
 const $=id=>document.getElementById(id);
 const LOCAL_TEST=true; // El backend real se habilitará únicamente después de validar su autorización.
 let localResume=false,uneResumeAfterAnswer=false;
@@ -145,14 +155,13 @@ $('lessonEvaluate').querySelector('small').textContent=tema.evaluacion&&!tema.ya
 $('lessonEvaluate').childNodes.forEach(n=>{if(n.nodeType===3&&n.textContent.includes('Realizar evaluación'))n.textContent=tema.evaluacion&&!tema.yaRespondio&&tema.preguntas?.length?'Realizar evaluación':'Terminar tema';});
 $('lessonEvaluate').onclick=async()=>{if(!finishMenuAvailable()||finishMenuBusy())return;
  const evalDisponible=tema.evaluacion&&!tema.yaRespondio&&Array.isArray(tema.preguntas)&&tema.preguntas.length>0;
- if(!evalDisponible){location.href='./induccion.html';return;}
- if(tema.videoUrl){
-  const dur=Number(lessonPlayer?.getDuration())||UE.load().duration;
-  const seconds=Math.max(lessonTime(),UE.load().seconds,dur-1);
-  try{await UNE.request('progreso',{idTema:temaId,seconds,duration:dur,completed:true});}
-  catch(e){status('No se pudo confirmar el video: '+e.message,true);return;}
- }
- location.href='./evaluacion-eco.html?tema='+encodeURIComponent(temaId);
+ const duration=tema.videoUrl?(Number(lessonPlayer?.getDuration())||UE.load().duration):0;
+ const seconds=tema.videoUrl?Math.max(lessonTime(),UE.load().seconds,duration-1):0;
+ try{
+  const saved=await UNE.request('progreso',{idTema:temaId,seconds,duration,completed:true});
+  if(!saved.completado)throw Error('El video todavía no se ha completado.');
+ }catch(e){status('No se pudo guardar el avance: '+e.message,true);return;}
+ location.href=evalDisponible?'./evaluacion-eco.html?tema='+encodeURIComponent(temaId):'./induccion.html';
 };
 $('lessonReplay').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy())return;cancelLessonReturn();lessonEnded=false;lessonHasPlayed=false;lessonPlaying=false;lessonPausedAt=0;lessonBlocked=false;lessonError='';status('Clase de Inducción.');showLessonView();showLessonProgress();if(!lessonLoadStarted){loadLesson();return;}if(!lessonReady)return;try{lessonPlayer.seekTo(0,true);lessonPlayer.playVideo();}catch(_){lessonBlocked=true;showLessonProgress();}};
 $('lessonReturn').onclick=()=>{if(lessonDialoguePrompt){lessonDialoguePrompt=false;status('Clase finalizada. Elige cómo continuar.');update();showLessonProgress();return;}returnToLesson();};
