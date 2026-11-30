@@ -74,3 +74,17 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 - El prototipo GitHub aún no tiene el enlace a la validación de Apps Script: no se concede acceso a nóminas reales sin confirmación de servidor. Se conserva solo la nómina ficticia 000000 para la demostración existente.
 - Aula, evaluaciones, lista de temas y datos originales no modificados. Caché PWA v022. Pendiente conectar la Web App de Inducción para validar nómina por servidor, evitando exponer nóminas o preguntas en GitHub.
 - Reversión: index.html previo blob e82769e6dd6f3dbdf6896c7ef2c6522a77ec0c42; sw.js previo blob 8d26286656a0b992e6f9e7756fea23e5116c2633.
+
+
+## V0.2.3 — Integración de Inducción ECO, 30 noviembre 2026
+- UniECO es exclusivamente la interfaz del alumno. El Google Apps Script **existente** de Inducción ECO es administración, motor de aprendizaje y evaluación. Misma base de Sheets, sin servidor nuevo.
+- La entrada de alumno desde la vista `?vista=alumno` del Apps Script presenta un enlace a UniECO con el URL /exec del despliegue, que UniECO conserva en sessionStorage únicamente por pestaña. No requiere codificar un ID de despliegue en el repositorio. Acceso solo por nómina inscrita en convocatoria ACTIVA.
+- El enlace es necesario para configurar inicialmente esa pestaña. Entrar directamente en la URL general de GitHub sin configurarla mostrará que falta la conexión.
+- Backend: dos archivos existentes, `Code.gs` versión 0.1.23 e `Index.html` versión 0.1.23. No instalar un puente HTML independiente: lo entrega la función unePaginaPuente_ del Code.gs. No reemplazar los datos de Sheets.
+- El puente funciona mediante HtmlService con XFrameOptionsMode.ALLOWALL y mensajes que verifican el origen. Requiere un despliegue Web App actualizado accesible a los alumnos. La interoperabilidad del iframe con dispositivos/navegadores y cookies de terceros **no está verificada**.
+- `induccion.html` consulta al servidor temas asignados y progreso; `aula-eco.html` mantiene el código y diseño audiovisual derivado del aula GitHub original, con YouTube y bloqueo visual de controles, pausa de consultas, captura de micrófono, transcripción, asesoría contextual y voz. Conservamos `aula.html` original intacto como respaldo.
+- `evaluacion-eco.html` consulta las preguntas sin soluciones, muestra únicamente la evaluación de los temas configurados y permite un intento, calificado y registrado en Apps Script.
+- La nueva pestaña `AvanceAula` se crea automáticamente en la **misma** base maestra al guardar progreso por primera vez; no duplica la información académica ni crea otro proyecto.
+- El avatar animado LiveAvatar **no está conectado todavía**; el instructor de texto/voz utiliza la integración del asistente IA existente y voz sintetizada del navegador. El motor de avatar del aula original permanece sin modificación; conectar LiveAvatar exigirá validar claves, autorizaciones y costo de sesión en el motor existente.
+- El aula y el examen están preparados, pero no se declaran listos para estudiantes hasta instalar Code/Index, actualizar **el mismo despliegue /exec** y realizar pruebas reales de sesión, video, audio, persistencia y preguntas. El bloqueo visual de YouTube no prueba que una persona haya visto el video íntegramente.
+- Reversión: la versión previa permanece en GitHub main (commits anteriores), y los dos archivos Apps Script pueden restaurarse desde los respaldos v0.1.17 y v0.1.19.
