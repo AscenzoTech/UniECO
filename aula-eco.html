@@ -107,7 +107,7 @@ document.querySelector('.header-tools .tag').textContent=tema.titulo;
 const linkTemas=document.querySelector('a[href="./mis-cursos.html"]');if(linkTemas){linkTemas.href='./induccion.html';linkTemas.textContent='← Temas de Inducción ECO';}
 const $=id=>document.getElementById(id);
 const LOCAL_TEST=true; // El backend real se habilitará únicamente después de validar su autorización.
-let localResume=false;
+let localResume=false,uneResumeAfterAnswer=false;
 const video=$('video');
 let session=null, busy=false, connected=false, ready=false, closing=false;
 let sdkPromise;
@@ -343,7 +343,7 @@ async function sendRecording(r){
       const resp=await UNE.request('transcribir',{mime,audio:btoa(binary)});
       if(rec!==r||r.cancelled)return;
       if(!resp.text?.trim())throw Error('No se pudo interpretar la pregunta.');
-      $('question').value=resp.text.slice(0,500);localResume=false;
+      $('question').value=resp.text.slice(0,500);uneResumeAfterAnswer=localResume;localResume=false;
       finishVoice(r,'Pregunta transcrita. Consultando al instructor…',true);
     }catch(e){if(rec===r){localResume=false;finishVoice(r,e.message||'No se pudo transcribir.');}}
     return;
@@ -417,7 +417,7 @@ function uneHablar(text,autoVolver){
 async function submitQuestion(fromVoice=false){
  if(UNE_REAL){
   const question=$('question').value.trim();if(!question||rec||aiBusy)return;
-  const estaba=lessonReady&&lessonPlaying&&!lessonEnded;
+  const estaba=(uneResumeAfterAnswer||lessonReady&&lessonPlaying)&&!lessonEnded;uneResumeAfterAnswer=false;
   if(estaba){lessonPlayer.pauseVideo();lessonPlaying=false;}
   aiBusy=true;update();iaStatus('Consultando el contenido de '+tema.titulo+'…');
   try{
