@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#415969">
 <title>Inicio · Universidad ECO</title>
 <link rel="stylesheet" href="./estilos.css?v=021">
-<script src="./demo.js"></script>
+<script src="./aula-config.js"></script><script src="./eco-bridge.js"></script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
@@ -54,7 +54,7 @@
 <section class="card login" id="access" hidden aria-labelledby="accessTitle">
   <button id="backToSelection" type="button" class="link-back">← Volver a programas</button>
   <h2 id="accessTitle">Ingresa a tu curso</h2>
-  <p class="login-guide">Escribe tu número de nómina. Solo podrás ingresar a los cursos en los que te haya inscrito Recursos Humanos. La validación con la base corporativa está pendiente de conectar en UniECO.</p>
+  <p class="login-guide">Escribe tu número de nómina. Solo podrás ingresar a los cursos en los que te haya inscrito Recursos Humanos. El sistema comprobará tu inscripción y convocatoria activa antes de permitir el acceso.</p>
   <form id="accessForm">
     <label for="nomina">Número de nómina</label>
     <input id="nomina" inputmode="text" maxlength="25" autocomplete="off" required placeholder="Ej. 12345">
@@ -68,24 +68,21 @@
 "use strict";
 const entry=document.getElementById('entry'),access=document.getElementById('access');
 document.getElementById('openInduction').addEventListener('click',()=>{
-  entry.hidden=true;access.hidden=false;document.getElementById('nomina').focus();
+ entry.hidden=true;access.hidden=false;document.getElementById('nomina').focus();
 });
 document.getElementById('backToSelection').addEventListener('click',()=>{
-  access.hidden=true;entry.hidden=false;document.getElementById('error').textContent='';
-  document.getElementById('openInduction').focus();
+ access.hidden=true;entry.hidden=false;document.getElementById('error').textContent='';
+ document.getElementById('openInduction').focus();
 });
-document.getElementById('accessForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const user=document.getElementById('nomina').value;
-  if(!/^[A-Za-z0-9][A-Za-z0-9-]{0,24}$/.test(user.trim())){
-    document.getElementById('error').textContent='Ingresa un número de nómina válido.';
-    return;
-  }
-  if(user.trim().toUpperCase()==='000000'){
-    // Únicamente habilita la demostración local. No constituye inscripción real.
-    UE.enter();location.assign('./induccion.html');return;
-  }
-  document.getElementById('error').textContent='La validación de inscripciones por nómina aún no está conectada en UniECO. Para ingresar a un curso real, utiliza el portal actual de Inducción ECO.';
+document.getElementById('accessForm').addEventListener('submit',async e=>{
+ e.preventDefault();const box=document.getElementById('error');
+ const user=document.getElementById('nomina').value.trim();
+ if(!/^[A-Za-z0-9][A-Za-z0-9-]{0,24}$/.test(user)){box.textContent='Ingresa una nómina válida.';return;}
+ const btn=e.target.querySelector('[type="submit"]');btn.disabled=true;box.textContent='Validando inscripción con Recursos Humanos…';
+ try{
+  await UNE.login(user);
+  location.assign('./induccion.html');
+ }catch(err){box.textContent=err.message||'No se pudo validar la inscripción.';btn.disabled=false;}
 });
 </script>
 </main>
