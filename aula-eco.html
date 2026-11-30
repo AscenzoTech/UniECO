@@ -143,10 +143,16 @@ function finishMenuBusy(){return busy||aiBusy||!!rec||closing||!!speakingJob||!!
 $('lessonTalk').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy())return;prepareAudioFromGesture();lessonDialoguePrompt=true;if(LOCAL_TEST&&!micPrepared())void prepareMicPermission(true);status('Mantén presionado el micrófono para preguntar.');update();showLessonProgress();};
 $('lessonEvaluate').querySelector('small').textContent=tema.evaluacion&&!tema.yaRespondio&&tema.preguntas?.length?'Pon a prueba tus conocimientos.':'Regresa al listado de temas.';
 $('lessonEvaluate').childNodes.forEach(n=>{if(n.nodeType===3&&n.textContent.includes('Realizar evaluación'))n.textContent=tema.evaluacion&&!tema.yaRespondio&&tema.preguntas?.length?'Realizar evaluación':'Terminar tema';});
-$('lessonEvaluate').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy())return;
+$('lessonEvaluate').onclick=async()=>{if(!finishMenuAvailable()||finishMenuBusy())return;
  const evalDisponible=tema.evaluacion&&!tema.yaRespondio&&Array.isArray(tema.preguntas)&&tema.preguntas.length>0;
- if(evalDisponible)location.href='./evaluacion-eco.html?tema='+encodeURIComponent(temaId);
- else location.href='./induccion.html';
+ if(!evalDisponible){location.href='./induccion.html';return;}
+ if(tema.videoUrl){
+  const dur=Number(lessonPlayer?.getDuration())||UE.load().duration;
+  const seconds=Math.max(lessonTime(),UE.load().seconds,dur-1);
+  try{await UNE.request('progreso',{idTema:temaId,seconds,duration:dur,completed:true});}
+  catch(e){status('No se pudo confirmar el video: '+e.message,true);return;}
+ }
+ location.href='./evaluacion-eco.html?tema='+encodeURIComponent(temaId);
 };
 $('lessonReplay').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy())return;cancelLessonReturn();lessonEnded=false;lessonHasPlayed=false;lessonPlaying=false;lessonPausedAt=0;lessonBlocked=false;lessonError='';status('Clase de Inducción.');showLessonView();showLessonProgress();if(!lessonLoadStarted){loadLesson();return;}if(!lessonReady)return;try{lessonPlayer.seekTo(0,true);lessonPlayer.playVideo();}catch(_){lessonBlocked=true;showLessonProgress();}};
 $('lessonReturn').onclick=()=>{if(lessonDialoguePrompt){lessonDialoguePrompt=false;status('Clase finalizada. Elige cómo continuar.');update();showLessonProgress();return;}returnToLesson();};
