@@ -1,1 +1,88 @@
-<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#415969"><title>Acceso · Universidad ECO</title><link rel="stylesheet" href="./estilos.css"><script src="./demo.js"></script><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="UniECO"><script src="./pwa.js" defer></script></head><body><header><img src="./Instructor_Virtual_ECO_logo_transparente.webp" alt="Embotelladora de Colima · Coca-Cola · Cervecería de la Costa"></header><div class="top"><small>UNIVERSIDAD ECO</small><h1>Acceso</h1></div><main><section class="card login"><h2>Bienvenido a Universidad ECO</h2><p class="muted">Ingresa a tu espacio de aprendizaje.</p><form id="accessForm"><label for="nomina">Nómina</label><input id="nomina" inputmode="numeric" autocomplete="off" required value="000000"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="off" required value="demo"><button class="wide">Ingresar</button><p id="error" class="error" role="alert"></p></form></section><script>if(UE.active())location.replace('./mis-cursos.html');document.getElementById('accessForm').onsubmit=e=>{e.preventDefault();if(document.getElementById('nomina').value==='000000'&&document.getElementById('password').value==='demo'){UE.enter();location.replace('./mis-cursos.html')}else document.getElementById('error').textContent='Nómina o contraseña incorrecta.'}</script></main></body></html>
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#415969">
+<title>Inicio · Universidad ECO</title>
+<link rel="stylesheet" href="./estilos.css?v=021">
+<script src="./demo.js"></script>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UniECO">
+<script src="./pwa.js" defer></script>
+<style>
+.portal-choice{max-width:620px;margin:26px auto}
+.portal-choice h2{margin:0 0 8px}.portal-choice>.muted{margin-bottom:20px}
+.entry-grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.entry-button{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;min-height:156px;width:100%;padding:22px;text-align:left;border-radius:16px;border:1px solid #c9d3d8;background:#fff;color:#26343a;box-shadow:0 4px 14px #00000008;transition:background .15s,border-color .15s}
+.entry-button:not(:disabled):hover{background:#f0f5f7;border-color:#7c9aa8}
+.entry-button strong{font-size:21px;line-height:1.25}.entry-button small{font-size:13px;font-weight:500;color:#66747c;line-height:1.4}
+.entry-button.primary-entry{border-left:5px solid #984a32}
+.entry-button:disabled{cursor:not-allowed;opacity:.52;box-shadow:none;background:#eceff1}
+.entry-button:disabled small{color:#65737a}
+.entry-button .entry-symbol{font-size:26px;line-height:1}
+.login-guide{font-size:13px;color:#626d73}
+.link-back{font:inherit;background:transparent;color:#415969;border:0;padding:6px 0;min-height:32px;font-size:13px;cursor:pointer}
+.link-back:hover{text-decoration:underline}
+#accessForm .wide{margin-top:18px}
+@media(max-width:540px){.entry-grid{grid-template-columns:1fr}.entry-button{min-height:124px}.portal-choice{margin:12px auto}.entry-button strong{font-size:20px}}
+</style>
+</head>
+<body>
+<header><img src="./Instructor_Virtual_ECO_logo_transparente.webp" alt="Embotelladora de Colima · Coca-Cola · Cervecería de la Costa"></header>
+<div class="top"><small>PLATAFORMA DE FORMACIÓN</small><h1>Universidad ECO</h1></div>
+<main>
+<section class="portal-choice" id="entry" aria-labelledby="welcome">
+  <h2 id="welcome">Selecciona tu espacio de aprendizaje</h2>
+  <p class="muted">Elige el programa al que deseas ingresar.</p>
+  <div class="entry-grid">
+    <button id="openInduction" class="entry-button primary-entry" type="button">
+      <span class="entry-symbol" aria-hidden="true">▣</span>
+      <strong>Inducción ECO</strong>
+      <small>Programa de integración y formación inicial</small>
+    </button>
+    <button class="entry-button" type="button" disabled aria-disabled="true">
+      <span class="entry-symbol" aria-hidden="true">◈</span>
+      <strong>Universidad ECO</strong>
+      <small>Próximamente</small>
+    </button>
+  </div>
+</section>
+<section class="card login" id="access" hidden aria-labelledby="accessTitle">
+  <button id="backToSelection" type="button" class="link-back">← Volver a programas</button>
+  <h2 id="accessTitle">Acceso a Inducción ECO</h2>
+  <p class="login-guide">Acceso de demostración. La validación con la base de colaboradores se conectará posteriormente; no introduzcas datos reales.</p>
+  <form id="accessForm">
+    <label for="nomina">Nómina</label>
+    <input id="nomina" inputmode="numeric" autocomplete="off" required value="000000">
+    <label for="password">Contraseña</label>
+    <input id="password" type="password" autocomplete="off" required value="demo">
+    <button class="wide" type="submit">Ingresar</button>
+    <p id="error" class="error" role="alert" aria-live="polite"></p>
+  </form>
+</section>
+<script>
+"use strict";
+const entry=document.getElementById('entry'),access=document.getElementById('access');
+document.getElementById('openInduction').addEventListener('click',()=>{
+  if(UE.active()){location.assign('./induccion.html');return;}
+  entry.hidden=true;access.hidden=false;document.getElementById('nomina').focus();
+});
+document.getElementById('backToSelection').addEventListener('click',()=>{
+  access.hidden=true;entry.hidden=false;document.getElementById('error').textContent='';
+  document.getElementById('openInduction').focus();
+});
+document.getElementById('accessForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const user=document.getElementById('nomina').value;
+  const pass=document.getElementById('password').value;
+  if(user==='000000'&&pass==='demo'){UE.enter();location.assign('./induccion.html');}
+  else document.getElementById('error').textContent='Nómina o contraseña incorrecta.';
+});
+</script>
+</main>
+</body>
+</html>
