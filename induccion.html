@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#415969">
+<title>Inducción ECO · Universidad ECO</title>
+<link rel="stylesheet" href="./estilos.css?v=021">
+<script src="./demo.js"></script>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="./icons/icon-180.png" sizes="180x180">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UniECO">
+<script src="./pwa.js" defer></script>
+<style>
+.intro{margin:22px 0 18px}.intro h2{margin:0 0 8px}.list{display:grid;gap:10px;margin:16px 0 28px}
+.topic{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #dce3e7;border-radius:12px;padding:13px 15px;min-height:66px}
+.topic-index{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#f1f4f5;color:#52616a;font-size:13px;font-weight:750}
+.topic-info{flex:1;min-width:0}.topic-info strong{display:block;font-size:15px;line-height:1.35}.topic-info small{font-size:12px;color:#69777e}
+.phase{background:#f4f6f7;border:1px solid #e0e5e8;border-radius:10px;padding:12px 14px;color:#4a5962;font-size:13px;line-height:1.5}
+.nav-actions{display:flex;gap:8px;align-items:center}
+.nav-actions a,.nav-actions button{appearance:none!important;min-height:26px!important;height:26px!important;font-size:11px!important;font-weight:500!important;border:1px solid rgba(255,255,255,.38)!important;border-radius:5px!important;padding:0 8px!important;background:transparent!important;color:#fff!important;text-decoration:none!important;white-space:nowrap}
+.nav-actions button:hover,.nav-actions a:hover{background:#ffffff18!important}
+@media(max-width:480px){.topic{padding:11px}.topic-index{flex-basis:36px;height:36px}.topic-info strong{font-size:14px}.top{gap:8px}.nav-actions{gap:5px}}
+</style>
+</head>
+<body>
+<header><img src="./Instructor_Virtual_ECO_logo_transparente.webp" alt="Embotelladora de Colima · Coca-Cola · Cervecería de la Costa"></header>
+<div class="top top-portal">
+  <div><small>UNIVERSIDAD ECO</small><h1>Inducción ECO</h1></div>
+  <div class="nav-actions"><a href="./index.html">Inicio</a><button id="logout" type="button">Cerrar sesión</button></div>
+</div>
+<main id="portal" hidden>
+  <section class="intro">
+    <h2>Temas de inducción</h2>
+    <p class="muted">Aquí encontrarás las aulas virtuales de los temas de tu inducción.</p>
+  </section>
+  <div class="phase" role="status">Estamos conectando este temario con Inducción ECO. Los temas se muestran como referencia; el acceso a las aulas aún no está habilitado en esta sección.</div>
+  <section class="list" id="themes" aria-label="Temas de inducción"></section>
+</main>
+<script>
+"use strict";
+if(UE.guard()){
+  const temas=[
+    ["Bienvenida","IND-01"],
+    ["Visita a producción","IND-02"],
+    ["Seguridad y ambiental","IND-03"],
+    ["Seguridad Industrial","IND-07"],
+    ["Seguridad vial","IND-08"],
+    ["Sistemas de Gestión","IND-04"],
+    ["Embajadores. Compromiso Social y Ambiental","IND-05"],
+    ["Médico, código de ética y comunicación","IND-06"],
+    ["Plataforma Mis Servicios","IND-13"],
+    ["Caja de ahorro y préstamos","IND-09"],
+    ["Nómina","IND-10"],
+    ["Excelencia operacional","IND-11"],
+    ["Evaluación de satisfacción","IND-12"]
+  ];
+  const cont=document.getElementById('themes');
+  for(let i=0;i<temas.length;i++){
+    const item=document.createElement('article');item.className='topic';
+    const order=document.createElement('span');order.className='topic-index';order.textContent=String(i+1).padStart(2,'0');
+    const info=document.createElement('div');info.className='topic-info';
+    const title=document.createElement('strong');title.textContent=temas[i][0];
+    const status=document.createElement('small');status.textContent='Aula en preparación';
+    info.append(title,status);item.append(order,info);cont.append(item);
+  }
+  document.getElementById('logout').addEventListener('click',()=>{UE.logout();location.replace('./index.html')});
+  document.getElementById('portal').hidden=false;
+}
+</script>
+</body>
+</html>
