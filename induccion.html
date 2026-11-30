@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#415969">
 <title>Inducción ECO · Universidad ECO</title>
 <link rel="stylesheet" href="./estilos.css?v=021">
-<script src="./demo.js"></script>
+<script src="./aula-config.js"></script><script src="./eco-bridge.js"></script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="./icons/icon-180.png" sizes="180x180">
@@ -36,38 +36,45 @@
     <h2>Temas de inducción</h2>
     <p class="muted">Aquí encontrarás las aulas virtuales de los temas de tu inducción.</p>
   </section>
-  <div class="phase" role="status">Estamos conectando este temario con Inducción ECO. Los temas se muestran como referencia; el acceso a las aulas aún no está habilitado en esta sección.</div>
+  <div class="phase" id="loading" role="status">Los temas se consultan directamente desde tu convocatoria activa de Inducción ECO.</div>
   <section class="list" id="themes" aria-label="Temas de inducción"></section>
 </main>
 <script>
 "use strict";
-if(UE.guard()){
-  const temas=[
-    ["Bienvenida","IND-01"],
-    ["Visita a producción","IND-02"],
-    ["Seguridad y ambiental","IND-03"],
-    ["Seguridad Industrial","IND-07"],
-    ["Seguridad vial","IND-08"],
-    ["Sistemas de Gestión","IND-04"],
-    ["Embajadores. Compromiso Social y Ambiental","IND-05"],
-    ["Médico, código de ética y comunicación","IND-06"],
-    ["Plataforma Mis Servicios","IND-13"],
-    ["Caja de ahorro y préstamos","IND-09"],
-    ["Nómina","IND-10"],
-    ["Excelencia operacional","IND-11"],
-    ["Evaluación de satisfacción","IND-12"]
-  ];
-  const cont=document.getElementById('themes');
-  for(let i=0;i<temas.length;i++){
-    const item=document.createElement('article');item.className='topic';
-    const order=document.createElement('span');order.className='topic-index';order.textContent=String(i+1).padStart(2,'0');
-    const info=document.createElement('div');info.className='topic-info';
-    const title=document.createElement('strong');title.textContent=temas[i][0];
-    const status=document.createElement('small');status.textContent='Aula en preparación';
-    info.append(title,status);item.append(order,info);cont.append(item);
+if(!UNE.session())location.replace('./index.html');
+else{
+ const $=id=>document.getElementById(id),cont=$('themes');
+ const card=(t,i,progress)=>{
+  const item=document.createElement('article');item.className='topic';
+  const order=document.createElement('span');order.className='topic-index';order.textContent=String(t.orden||i+1).padStart(2,'0');
+  const info=document.createElement('div');info.className='topic-info';
+  const title=document.createElement('strong');title.textContent=t.titulo;
+  const status=document.createElement('small');
+  const done=Boolean(t.resultado)||(Boolean(progress?.completed)&&!t.evaluacion);
+  status.textContent=done?'Concluido':t.resultado?'Evaluación realizada':progress?.seconds?'En proceso':t.video?'Video disponible':t.evaluacion?'Evaluación disponible':'Material del tema';
+  info.append(title,status);
+  const link=document.createElement('a');link.href='./aula-eco.html?tema='+encodeURIComponent(t.id);
+  link.className='button course-action';link.textContent=done?'Consultar':'Entrar al aula';link.style.flexShrink='0';
+  item.append(order,info,link);return item;
+ };
+ (async()=>{
+  try{
+   const data=await UNE.request('portal'),conv=data.portal.convocatorias?.[0];
+   if(!conv)throw Error('No tienes una convocatoria activa.');
+   const title=document.querySelector('.intro h2');
+   title.textContent='Bienvenido, '+String(data.portal.alumno||'');
+   document.querySelector('.intro .muted').textContent='Temas de Inducción ECO · '+String(conv.fecha||'');
+   cont.replaceChildren();
+   const themes=conv.temas.filter(t=>t.video||t.manual||t.diapositivas||t.evaluacion||t.id==='IND-02');
+   themes.forEach((t,i)=>cont.append(card(t,i,(data.progreso||{})[t.id])));
+   if(!themes.length){const empty=document.createElement('p');empty.textContent='Por ahora no hay temas disponibles.';cont.append(empty);}
+   $('loading').hidden=true;$('portal').hidden=false;
+  }catch(err){
+   $('loading').textContent=err.message||'No se pudo recuperar el temario.';
+   $('portal').hidden=false;
   }
-  document.getElementById('logout').addEventListener('click',()=>{UE.logout();location.replace('./index.html')});
-  document.getElementById('portal').hidden=false;
+ })();
+ $('logout').addEventListener('click',async()=>{await UNE.logout();location.replace('./index.html')});
 }
 </script>
 </body>
