@@ -74,3 +74,17 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 - El prototipo GitHub aún no tiene el enlace a la validación de Apps Script: no se concede acceso a nóminas reales sin confirmación de servidor. Se conserva solo la nómina ficticia 000000 para la demostración existente.
 - Aula, evaluaciones, lista de temas y datos originales no modificados. Caché PWA v022. Pendiente conectar la Web App de Inducción para validar nómina por servidor, evitando exponer nóminas o preguntas en GitHub.
 - Reversión: index.html previo blob e82769e6dd6f3dbdf6896c7ef2c6522a77ec0c42; sw.js previo blob 8d26286656a0b992e6f9e7756fea23e5116c2633.
+
+
+## Integración de Inducción ECO — Rama de prueba (30 noviembre 2026)
+Esta rama prepara el reemplazo del acceso ficticio de UniECO por el control de convocatoria activa de Inducción ECO.
+- Entrada por nómina exclusivamente: index.html -> eco-bridge.js -> Apps Script **solo alumnos**.
+- Temario dinámico: induccion.html recibe los temas publicados y el avance de la convocatoria real.
+- Aula: aula-eco.html se deriva íntegramente del diseño/controles de aula.html original; reproduce video, pausa al consultar, captura de micrófono y salida a examen del mismo tema.
+- Examen: evaluacion-eco.html lee preguntas sin respuestas correctas, respeta encuestas, intenta registrar una sola vez y deja el cálculo a Apps Script.
+- Acceso y progreso: sesión temporal en CacheService, nueva pestaña AvanceAula para segundos y finalización; no se guardan expedientes ni exámenes en GitHub.
+- Instructor: consultarAsistenteInduccion para texto, grabación de voz y transcripción con la propiedad ECO_OPENAI_API_KEY; respuesta audible mediante síntesis del navegador. **El avatar animado de LiveAvatar NO se activa en esta rama**: falta autorización, límites de consumo y conexión con el servicio de avatar.
+- Backend: instalar en un proyecto Apps Script SEPARADO los archivos UniECO_Alumnos_Code.gs.txt y UniECO_Bridge.html.txt. El backend tiene únicamente las funciones públicas doGet y uniEcoBridge; NO incluir la administración no autenticada.
+- Crear un despliegue web ejecutado por el propietario autorizado y disponible para el alumnado sin cuentas corporativas; antes de usarlo con personas reales revisar la limitación de identificación por nómina (no prueba identidad). Dar al proyecto acceso al Sheet de capacitación y a los materiales de Drive que ya usa el asistente.
+- Configurar en propiedades de ese proyecto ECO_OPENAI_API_KEY, y luego colocar la URL del despliegue en aula-config.js.apiUrl (no colocar secretos). Después de activar, validar Chrome/Safari, micrófono, consentimiento, YouTube, anuncios, evaluación especial IND-07, encuesta IND-12 y persistencia de avance.
+- **NO MERGEAR ni tratar como despliegue completo** antes de publicar el backend y realizar las pruebas reales de GitHub Pages; esta rama no modifica el aula original aula.html ni los registros existentes.
