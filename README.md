@@ -67,3 +67,10 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 - Arquitectura acordada: un solo repositorio UniECO y un solo motor audiovisual de aula reutilizable por tema; Apps Script será el backend para acceso, temario, exámenes, progreso y resultados. No almacenar respuestas correctas, claves de IA o datos personales en GitHub Pages.
 - Reversión: restaurar index.html al blob 411fcee9ec7900d34ead683e35b361837a496bd8 y sw.js al blob 5fb8c68cfa088776e91c33425ad5a64341723fae; eliminar induccion.html si se desea volver al inicio anterior.
 - Pendiente: integración segura entre GitHub y Apps Script, carga dinámica de temas, validación del video, avatar por voz y evaluaciones; no se declara despliegue listo para alumnos.
+
+
+## V0.2.2 — 30 noviembre 2026
+- Corregido el acceso de Inducción ECO: formulario únicamente con número de nómina, sin campo de contraseña. El esquema de referencia en Apps Script valida inscripción mediante abrirPortalAlumno y convocatoria ACTIVA.
+- El prototipo GitHub aún no tiene el enlace a la validación de Apps Script: no se concede acceso a nóminas reales sin confirmación de servidor. Se conserva solo la nómina ficticia 000000 para la demostración existente.
+- Aula, evaluaciones, lista de temas y datos originales no modificados. Caché PWA v022. Pendiente conectar la Web App de Inducción para validar nómina por servidor, evitando exponer nóminas o preguntas en GitHub.
+- Reversión: index.html previo blob e82769e6dd6f3dbdf6896c7ef2c6522a77ec0c42; sw.js previo blob 8d26286656a0b992e6f9e7756fea23e5116c2633.
