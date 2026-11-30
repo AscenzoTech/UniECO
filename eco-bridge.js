@@ -3,7 +3,7 @@
 (()=>{'use strict';
 const KEY='unieco.enrollment.session.v1';
 const TRUSTED=/^https:\/\/(?:script\.google\.com|[a-z0-9.-]+\.googleusercontent\.com)$/i;
-let frame=null,ready=false,promise=null,nonce='',counter=0;
+let frame=null,peer=null,peerOrigin='',ready=false,promise=null,nonce='',counter=0;
 const pending=new Map();
 function backend(){
  const u=String(window.UE_AULA_CONFIG?.apiUrl||'').trim();
@@ -28,7 +28,7 @@ function connect(){
  promise=new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>{if(!ready){promise=null;reject(Error('No fue posible abrir la conexión con Apps Script. Comprueba el despliegue y sus permisos.'));}},18000);
   function listener(e){const d=e.data||{};if(!TRUSTED.test(e.origin)||d.source!=='UNE_BRIDGE'||d.nonce!==nonce)return;
-   if(d.type==='ready'){ready=true;clearTimeout(timer);resolve();return;}
+   if(d.type==='ready'){peer=e.source;peerOrigin=e.origin;ready=true;clearTimeout(timer);resolve();return;}
    if(d.type==='response'){
     const p=pending.get(d.id);if(!p)return;pending.delete(d.id);clearTimeout(p.timer);
     d.payload?.ok?p.resolve(d.payload.data):p.reject(Error(d.payload?.error||'No se pudo completar la operación.'));
@@ -42,14 +42,14 @@ function connect(){
 }
 async function request(action,data={}){
  await connect();
- if(!frame||!frame.contentWindow)throw Error('No hay conexión activa.');
+ if(!peer||!peerOrigin)throw Error('No hay conexión activa.');
  const s=session();
  if(action!=='login'&&!s)throw Error('Ingresa nuevamente con tu nómina.');
  const id=++counter;
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>{pending.delete(id);reject(Error('El servidor no respondió. Intenta nuevamente.'));},75000);
   pending.set(id,{resolve,reject,timer});
-  frame.contentWindow.postMessage({source:'UNE_PORTAL',nonce,type:'request',id,action,payload:{...data,...(action==='login'?{}:{token:s.token})}},'*');
+  peer.postMessage({source:'UNE_PORTAL',nonce,type:'request',id,action,payload:{...data,...(action==='login'?{}:{token:s.token})}},peerOrigin);
  });
 }
 async function login(nomina){const data=await request('login',{nomina});store(data);return data;}
