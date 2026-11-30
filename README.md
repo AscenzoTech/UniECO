@@ -56,3 +56,14 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 - Bienvenida a ECO se inicializa una vez como video completado, evaluación pendiente, a petición del usuario. Se reemplaza solo la calificación local previa de ese curso durante esta inicialización. Se mantiene la opción de volver a reproducir el video. El menú de cierre se muestra sin depender de YouTube.
 - Evaluación reutiliza cinco preguntas generales del examen previo de Inducción (blob 4953a4199149f53ef51d0da795c0e24e2ede32c2), selección de ejemplo para definir formato; no es el banco definitivo de Bienvenida y no se copia el banco completo. Una pregunta por pantalla, cuatro opciones, orden aleatorio de opciones, progreso, navegación, validación de todas las respuestas, confirmación de envío, cálculo /100, guardado local y regreso a Mis Cursos. Los resultados no se revelan durante el examen. Sin repetición desde el portal tras concluir. No hay datos ni acreditación oficial; la evaluación segura requerirá servidor.
 - Se conserva la opción de dialogar con el instructor; la IA real permanece sin conexión autorizada. Caché v020. Reversión: revertir el commit; versión previa 552fbd4a35c724e6d595d15ddf7a6f59a21c53d1. El estado local migrado no se revierte automáticamente.
+
+
+## V0.2.1 — 30 noviembre 2026
+- Portada inicial con dos opciones: Inducción ECO (seleccionable) y Universidad ECO (visualmente deshabilitada, sin navegación).
+- Se conserva el acceso de demostración previo (000000 / demo) dentro del flujo de Inducción. Este acceso sigue siendo ficticio; no usar datos personales ni tratarlo como autenticación real.
+- Se agrega induccion.html como sección inicial con los 13 títulos de temas publicados registrados en la base de capacitación a la fecha. Se presentan como guía temporal; sus aulas no están conectadas todavía con Apps Script ni sus exámenes reales.
+- Se preservan aula.html, evaluacion.html, mis-cursos.html, demo.js y la lógica audiovisual original sin cambios. El instructor real sigue pendiente de conexión autorizada (LOCAL_TEST=true).
+- PWA: nueva sección precargada y caché estática v021.
+- Arquitectura acordada: un solo repositorio UniECO y un solo motor audiovisual de aula reutilizable por tema; Apps Script será el backend para acceso, temario, exámenes, progreso y resultados. No almacenar respuestas correctas, claves de IA o datos personales en GitHub Pages.
+- Reversión: restaurar index.html al blob 411fcee9ec7900d34ead683e35b361837a496bd8 y sw.js al blob 5fb8c68cfa088776e91c33425ad5a64341723fae; eliminar induccion.html si se desea volver al inicio anterior.
+- Pendiente: integración segura entre GitHub y Apps Script, carga dinámica de temas, validación del video, avatar por voz y evaluaciones; no se declara despliegue listo para alumnos.
