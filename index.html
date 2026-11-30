@@ -53,13 +53,13 @@
 </section>
 <section class="card login" id="access" hidden aria-labelledby="accessTitle">
   <button id="backToSelection" type="button" class="link-back">← Volver a programas</button>
-  <h2 id="accessTitle">Acceso a Inducción ECO</h2>
-  <p class="login-guide">Acceso de demostración. La validación con la base de colaboradores se conectará posteriormente; no introduzcas datos reales.</p>
+  <h2 id="accessTitle">Ingresa a tu curso</h2>
+  <p class="login-guide">Escribe tu número de nómina. Solo podrás ingresar a los cursos en los que te haya inscrito Recursos Humanos. La validación con la base corporativa está pendiente de conectar en UniECO.</p>
   <form id="accessForm">
-    <label for="nomina">Nómina</label>
-    <input id="nomina" inputmode="numeric" autocomplete="off" required value="000000">
-    <label for="password">Contraseña</label>
-    <input id="password" type="password" autocomplete="off" required value="demo">
+    <label for="nomina">Número de nómina</label>
+    <input id="nomina" inputmode="text" maxlength="25" autocomplete="off" required placeholder="Ej. 12345">
+    
+    
     <button class="wide" type="submit">Ingresar</button>
     <p id="error" class="error" role="alert" aria-live="polite"></p>
   </form>
@@ -68,7 +68,6 @@
 "use strict";
 const entry=document.getElementById('entry'),access=document.getElementById('access');
 document.getElementById('openInduction').addEventListener('click',()=>{
-  if(UE.active()){location.assign('./induccion.html');return;}
   entry.hidden=true;access.hidden=false;document.getElementById('nomina').focus();
 });
 document.getElementById('backToSelection').addEventListener('click',()=>{
@@ -78,9 +77,15 @@ document.getElementById('backToSelection').addEventListener('click',()=>{
 document.getElementById('accessForm').addEventListener('submit',e=>{
   e.preventDefault();
   const user=document.getElementById('nomina').value;
-  const pass=document.getElementById('password').value;
-  if(user==='000000'&&pass==='demo'){UE.enter();location.assign('./induccion.html');}
-  else document.getElementById('error').textContent='Nómina o contraseña incorrecta.';
+  if(!/^[A-Za-z0-9][A-Za-z0-9-]{0,24}$/.test(user.trim())){
+    document.getElementById('error').textContent='Ingresa un número de nómina válido.';
+    return;
+  }
+  if(user.trim().toUpperCase()==='000000'){
+    // Únicamente habilita la demostración local. No constituye inscripción real.
+    UE.enter();location.assign('./induccion.html');return;
+  }
+  document.getElementById('error').textContent='La validación de inscripciones por nómina aún no está conectada en UniECO. Para ingresar a un curso real, utiliza el portal actual de Inducción ECO.';
 });
 </script>
 </main>
