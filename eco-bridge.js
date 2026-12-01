@@ -1,59 +1,55 @@
-/* UniECO · puente seguro de mensajes entre GitHub Pages y Apps Script.
-   El código se ejecuta solo en el navegador. No incluye datos académicos ni claves. */
+/* UniECO v0.2.6: mismo Apps Script, POST + JSONP, sin iframe */
 (()=>{'use strict';
-const KEY='unieco.enrollment.session.v1';
-const TRUSTED=/^https:\/\/(?:script\.google\.com|[a-z0-9.-]+\.googleusercontent\.com)$/i;
-let frame=null,peer=null,peerOrigin='',ready=false,promise=null,nonce='',counter=0;
-const pending=new Map();
+const KEY='unieco.enrollment.session.v1', actions=new Set(['login','logout','portal','tema','progreso','evaluacion','asistente','transcribir']);
 function backend(){
- const u=String(window.UE_AULA_CONFIG?.apiUrl||'').trim();
- if(!u)throw Error('La conexión de UniECO con Inducción ECO todavía no está configurada.');
- let url;try{url=new URL(u)}catch(_){throw Error('La dirección del servidor es inválida.');}
- if(url.protocol!=='https:'||url.hostname!=='script.google.com'||!/^\/macros\/s\/[\w-]+\/(exec|dev)$/.test(url.pathname))
-   throw Error('La dirección del servidor debe ser un despliegue HTTPS de Google Apps Script.');
- return url;
+ const value=String(window.UE_AULA_CONFIG?.apiUrl||'');
+ let u;try{u=new URL(value);}catch(_){throw Error('Conexión de Inducción ECO no configurada.');}
+ if(u.protocol!=='https:'||u.hostname!=='script.google.com'||!/^\/macros\/s\/[\w-]+\/exec$/.test(u.pathname))throw Error('URL del motor no válida.');
+ return u.href;
 }
-function session(){
- try{const x=JSON.parse(sessionStorage.getItem(KEY)||'null');
-  return x&&/^[a-f0-9-]{36}$/i.test(String(x.token||''))?x:null;
- }catch(_){return null;}
-}
+function session(){try{const s=JSON.parse(sessionStorage.getItem(KEY)||'null');return /^[a-f0-9-]{36}$/i.test(s?.token||'')?s:null;}catch(_){return null;}}
 function clear(){sessionStorage.removeItem(KEY);}
-function store(data){if(!data||!data.token)throw Error('No se recibió sesión de acceso.');sessionStorage.setItem(KEY,JSON.stringify({token:data.token}));}
-function connect(){
- if(ready)return Promise.resolve();
- if(promise)return promise;
- const url=backend();nonce=crypto.randomUUID();url.searchParams.set('vista','unieco_bridge');url.searchParams.set('nonce',nonce);
- frame=document.createElement('iframe');frame.title='Comunicación con Inducción ECO';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;frame.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;z-index:-1';frame.src=url.href;
- promise=new Promise((resolve,reject)=>{
-  let frameLoaded=false;const timer=setTimeout(()=>{if(!ready){promise=null;reject(Error(frameLoaded?'La página de conexión se cargó, pero no respondió al portal de GitHub. Revisa que el enlace de diagnóstico muestre «Conexión UniECO» y no el panel administrativo.':'Safari no permitió cargar el puente de Apps Script. Comprueba el despliegue y el acceso desde este navegador.'));}},20000);
-  function listener(e){const d=e.data||{};if(!TRUSTED.test(e.origin)||d.source!=='UNE_BRIDGE'||d.nonce!==nonce)return;
-   if(d.type==='ready'){peer=e.source;peerOrigin=e.origin;ready=true;clearTimeout(timer);resolve();return;}
-   if(d.type==='response'){
-    const p=pending.get(d.id);if(!p)return;pending.delete(d.id);clearTimeout(p.timer);
-    d.payload?.ok?p.resolve(d.payload.data):p.reject(Error(d.payload?.error||'No se pudo completar la operación.'));
-   }
-  }
-  window.addEventListener('message',listener);
-  frame.addEventListener('load',()=>{frameLoaded=true;},{once:true});
-  frame.addEventListener('error',()=>{clearTimeout(timer);reject(Error('No se pudo cargar el puente de Apps Script.'));},{once:true});
-  document.body.append(frame);
+function store(data){if(!/^[a-f0-9-]{36}$/i.test(data?.token||''))throw Error('No se recibió sesión válida.');sessionStorage.setItem(KEY,JSON.stringify({token:data.token}));}
+function connect(){backend();return Promise.resolve();}
+function poll(id){
+ return new Promise((resolve,reject)=>{
+  const cb='UNE_CB_'+id.replace(/-/g,'');
+  const url=new URL(backend());
+  url.searchParams.set('vista','unieco_result');
+  url.searchParams.set('id',id);
+  url.searchParams.set('callback',cb);
+  url.searchParams.set('_',String(Date.now()));
+  const script=document.createElement('script');let ended=false;
+  const done=(err,value)=>{if(ended)return;ended=true;clearTimeout(timer);script.remove();delete window[cb];if(err)reject(err);else resolve(value);};
+  const timer=setTimeout(()=>done(Error('Apps Script no respondió.')),15000);
+  window[cb]=d=>done(null,d);
+  script.async=true;script.src=url.href;
+  script.onerror=()=>done(Error('No se pudo leer la respuesta de Apps Script.'));
+  script.onload=()=>setTimeout(()=>{if(!ended)done(Error('Code.gs debe actualizarse a v0.1.24.'));},150);
+  document.head.append(script);
  });
- return promise;
 }
 async function request(action,data={}){
- await connect();
- if(!peer||!peerOrigin)throw Error('No hay conexión activa.');
+ if(!actions.has(action))throw Error('Operación no permitida.');
  const s=session();
  if(action!=='login'&&!s)throw Error('Ingresa nuevamente con tu nómina.');
- const id=++counter;
- return new Promise((resolve,reject)=>{
-  const timer=setTimeout(()=>{pending.delete(id);reject(Error('El servidor no respondió. Intenta nuevamente.'));},75000);
-  pending.set(id,{resolve,reject,timer});
-  peer.postMessage({source:'UNE_PORTAL',nonce,type:'request',id,action,payload:{...data,...(action==='login'?{}:{token:s.token})}},peerOrigin);
- });
+ const id=crypto.randomUUID();
+ const body=JSON.stringify({requestId:id,action,payload:{...data,...(action==='login'?{}:{token:s.token})}});
+ if(body.length>3100000)throw Error('Solicitud demasiado grande.');
+ try{await fetch(backend(),{method:'POST',mode:'no-cors',credentials:'omit',redirect:'follow',cache:'no-store',headers:{'Content-Type':'text/plain;charset=UTF-8'},body});}
+ catch(_){throw Error('No fue posible enviar la solicitud a Inducción ECO.');}
+ const limit=Date.now()+95000;let delay=400,errors=0;
+ while(Date.now()<limit){
+  let response;
+  try{response=await poll(id);errors=0;}
+  catch(e){if(++errors>=3)throw e;await new Promise(r=>setTimeout(r,1000));continue;}
+  if(response?.pending){await new Promise(r=>setTimeout(r,delay));delay=Math.min(6000,Math.round(delay*1.65));continue;}
+  if(response?.ok!==true)throw Error(response?.error||'Apps Script rechazó la operación.');
+  return response.data;
+ }
+ throw Error('El servidor tardó demasiado. Verifica el estado antes de repetir la operación.');
 }
-async function login(nomina){const data=await request('login',{nomina});store(data);return data;}
+async function login(nomina){const d=await request('login',{nomina});store(d);return d;}
 async function logout(){try{if(session())await request('logout');}catch(_){}finally{clear();}}
 window.UNE=Object.freeze({connect,request,login,logout,session,clear,backend});
 })();
