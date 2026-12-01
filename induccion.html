@@ -59,7 +59,7 @@ else{
  };
  (async()=>{
   try{
-   const data=await UNE.request('portal'),conv=data.portal.convocatorias?.[0];
+   const data=UNE.firstPortal()||await UNE.request('portal'),conv=data.portal.convocatorias?.[0];
    if(!conv)throw Error('No tienes una convocatoria activa.');
    const title=document.querySelector('.intro h2');
    title.textContent='Bienvenido, '+String(data.portal.alumno||'');
