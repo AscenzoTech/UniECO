@@ -107,3 +107,12 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 - Protocolo idempotente por identificador de solicitud mientras esté en caché y expiración breve de respuestas. **No habilita autenticación fuerte:** por decisión del prototipo el único factor de entrada es la nómina; los permisos y datos deben limitarse en operación real.
 - Verificaciones: sintaxis del Code.gs en Node, pruebas locales de POST/JSONP (éxito, error, pendiente, nombre de callback), y prueba simulada de login y consulta desde el cliente. Prueba real de Safari, Apps Script, calificación y desempeño pendiente después del despliegue del código.
 - Recuperación: \`eco-bridge.js\` SHA \`01bdd440c4e51b0cc76c8677bd7b41dced08e092\` y \`sw.js\` SHA \`82fc0b9d5e81afcf8a8f20e1537a60923e717b67\`; Code.gs previo v0.1.23 disponible como respaldo local.
+
+
+## V0.2.7 — Optimización del acceso inicial (30 noviembre 2026)
+- GitHub: `eco-bridge.js` conserva **una sola vez** la respuesta autenticada de inicio de sesión (nómina validada, convocatoria, temario y progreso) durante como máximo 90 segundos y solo para el token de esa pestaña. `induccion.html` consume esa respuesta sin volver a consultar `portal` al entrar por primera vez; si falta, ha expirado o cambió el token, consulta el servidor normalmente.
+- El cierre de sesión borra la respuesta temporal. No se guardan respuestas correctas de exámenes ni contraseñas en el cliente; la autorización real sigue siendo responsabilidad de Apps Script en cada operación.
+- Apps Script: `Code_Induccion_ECO_UniECO_v0_1_25.txt` prepara una variante de lectura para ingreso, `unePortalAccesoRapido_`, que abre el Spreadsheet una sola vez y consulta cada pestaña con una lectura de datos. Conserva íntegra la función original `abrirPortalAlumno`, la administración y los exámenes.
+- Pruebas: comparación automatizada de resultados entre la función original y la optimizada para inscripción activa, nómina sin inscripción, convocatoria finalizada y encabezados incorrectos. Resultados y errores idénticos; en simulación, aperturas 5→1 y lecturas de celdas 10→5. Pruebas de consumo único y caducidad del temario en el navegador.
+- **No hay benchmark real** de tiempos de Apps Script todavía; el rendimiento debe verificarse en Safari después de actualizar el despliegue existente.
+- Reversión GitHub: `eco-bridge.js` al blob `af05aaaf7b93a0d88f8a6dd8dca8a30d421b4f51`, `induccion.html` al blob `ca4c05fc900dbb9d64872535311de3a5f509e65b` y `sw.js` al blob `cc750e197eee321ccb582e81bb2d938b36586966`. Code.gs vuelve al archivo v0.1.24.
