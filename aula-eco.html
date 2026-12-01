@@ -89,6 +89,12 @@ try{
  document.querySelector('main').textContent='No fue posible abrir el aula: '+e.message;
  throw e;
 }
+if(tema.modalidad==='Presencial'){
+ const destino=tema.evaluacion&&!tema.yaRespondio?'./evaluacion-eco.html?tema='+encodeURIComponent(temaId):'./induccion.html';
+ location.replace(destino);
+ // No arrancar reproductor, avatar ni grabación para una inscripción presencial.
+ await new Promise(()=>{});
+}
 let estadoVideo={completedVideo:!tema.videoUrl||Boolean(progresoInicial[temaId]?.completed),seconds:Number(progresoInicial[temaId]?.seconds)||0,duration:Number(progresoInicial[temaId]?.duration)||0};
 let ultimoEnvio=0;
 window.UE={
