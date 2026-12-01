@@ -44,17 +44,18 @@
 if(!UNE.session())location.replace('./index.html');
 else{
  const $=id=>document.getElementById(id),cont=$('themes');
- const card=(t,i,progress)=>{
+ const card=(t,i,progress,presencial)=>{
   const item=document.createElement('article');item.className='topic';
   const order=document.createElement('span');order.className='topic-index';order.textContent=String(t.orden||i+1).padStart(2,'0');
   const info=document.createElement('div');info.className='topic-info';
   const title=document.createElement('strong');title.textContent=t.titulo;
   const status=document.createElement('small');
-  const done=Boolean(t.resultado)||(Boolean(progress?.completed)&&!t.evaluacion);
-  status.textContent=done?'Concluido':t.resultado?'Evaluación realizada':progress?.seconds?'En proceso':t.video?'Video disponible':t.evaluacion?'Evaluación disponible':'Material del tema';
+  const done=Boolean(t.resultado)||(!presencial&&Boolean(progress?.completed)&&!t.evaluacion);
+  status.textContent=presencial?(done?'Evaluación registrada':'Evaluación disponible'):done?'Concluido':progress?.seconds?'En proceso':t.video?'Video disponible':t.evaluacion?'Evaluación disponible':'Material del tema';
   info.append(title,status);
-  const link=document.createElement('a');link.href='./aula-eco.html?tema='+encodeURIComponent(t.id);
-  link.className='button course-action';link.textContent=done?'Consultar':'Entrar al aula';link.style.flexShrink='0';
+  if(presencial&&done){const tag=document.createElement('span');tag.textContent='Completada';tag.className='button course-action';tag.style.cssText='background:#eef6f0;color:#276142;pointer-events:none';item.append(order,info,tag);return item;}
+  const link=document.createElement('a');link.href=(presencial?'./evaluacion-eco.html?tema=':'./aula-eco.html?tema=')+encodeURIComponent(t.id);
+  link.className='button course-action';link.textContent=presencial?'Realizar evaluación':done?'Consultar':'Entrar al aula';link.style.flexShrink='0';
   item.append(order,info,link);return item;
  };
  (async()=>{
@@ -65,8 +66,11 @@ else{
    title.textContent='Bienvenido, '+String(data.portal.alumno||'');
    document.querySelector('.intro .muted').textContent='Temas de Inducción ECO · '+String(conv.fecha||'');
    cont.replaceChildren();
-   const themes=conv.temas.filter(t=>t.video||t.manual||t.diapositivas||t.evaluacion||t.id==='IND-02');
-   themes.forEach((t,i)=>cont.append(card(t,i,(data.progreso||{})[t.id])));
+   const presencial=conv.modalidad==='Presencial';
+   const themes=presencial?conv.temas.filter(t=>t.evaluacion):conv.temas.filter(t=>t.video||t.manual||t.diapositivas||t.evaluacion||t.id==='IND-02');
+   document.querySelector('.intro h2').textContent=presencial?'Evaluaciones de Inducción ECO':'Bienvenido, '+String(data.portal.alumno||'');
+   document.querySelector('.intro .muted').textContent=presencial?'Modalidad presencial · '+String(data.portal.alumno||'')+' · '+(conv.asistenciaRegistrada?'Asistencia registrada':'Asistencia pendiente de registro por RH'):'Temas de Inducción ECO · '+String(conv.fecha||'');
+   themes.forEach((t,i)=>cont.append(card(t,i,(data.progreso||{})[t.id],presencial)));
    if(!themes.length){const empty=document.createElement('p');empty.textContent='Por ahora no hay temas disponibles.';cont.append(empty);}
    $('loading').hidden=true;$('portal').hidden=false;
   }catch(err){
