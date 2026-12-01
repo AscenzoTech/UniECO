@@ -1,6 +1,6 @@
 /* UniECO v0.2.6: mismo Apps Script, POST + JSONP, sin iframe */
 (()=>{'use strict';
-const KEY='unieco.enrollment.session.v1', actions=new Set(['login','logout','portal','tema','progreso','evaluacion','asistente','transcribir']);
+const KEY='unieco.enrollment.session.v1',BOOT='unieco.login.first.portal.v1', actions=new Set(['login','logout','portal','tema','progreso','evaluacion','asistente','transcribir']);
 function backend(){
  const value=String(window.UE_AULA_CONFIG?.apiUrl||'');
  let u;try{u=new URL(value);}catch(_){throw Error('Conexión de Inducción ECO no configurada.');}
@@ -8,7 +8,7 @@ function backend(){
  return u.href;
 }
 function session(){try{const s=JSON.parse(sessionStorage.getItem(KEY)||'null');return /^[a-f0-9-]{36}$/i.test(s?.token||'')?s:null;}catch(_){return null;}}
-function clear(){sessionStorage.removeItem(KEY);}
+function clear(){sessionStorage.removeItem(KEY);sessionStorage.removeItem(BOOT);}
 function store(data){if(!/^[a-f0-9-]{36}$/i.test(data?.token||''))throw Error('No se recibió sesión válida.');sessionStorage.setItem(KEY,JSON.stringify({token:data.token}));}
 function connect(){backend();return Promise.resolve();}
 function poll(id){
@@ -49,7 +49,25 @@ async function request(action,data={}){
  }
  throw Error('El servidor tardó demasiado. Verifica el estado antes de repetir la operación.');
 }
-async function login(nomina){const d=await request('login',{nomina});store(d);return d;}
+async function login(nomina){
+  sessionStorage.removeItem(BOOT);
+  const d=await request('login',{nomina});
+  store(d);
+  // El primer listado se recibió con la validación. Evitar volver a pedirlo
+  // al cambiar de index.html a induccion.html (una sola lectura, una sola vez).
+  try{sessionStorage.setItem(BOOT,JSON.stringify({token:d.token,time:Date.now(),portal:d.portal,progreso:d.progreso||{}}));}catch(_){}
+  return d;
+}
+function firstPortal(){
+  const raw=sessionStorage.getItem(BOOT);
+  sessionStorage.removeItem(BOOT);
+  if(!raw)return null;
+  try{
+    const d=JSON.parse(raw),s=session();
+    if(!s||d.token!==s.token||Date.now()-Number(d.time)>90000||!d.portal?.convocatorias)return null;
+    return {portal:d.portal,progreso:d.progreso||{}};
+  }catch(_){return null;}
+}
 async function logout(){try{if(session())await request('logout');}catch(_){}finally{clear();}}
-window.UNE=Object.freeze({connect,request,login,logout,session,clear,backend});
+window.UNE=Object.freeze({connect,request,login,logout,session,clear,backend,firstPortal});
 })();
