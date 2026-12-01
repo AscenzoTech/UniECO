@@ -88,3 +88,12 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 - El avatar animado LiveAvatar **no está conectado todavía**; el instructor de texto/voz utiliza la integración del asistente IA existente y voz sintetizada del navegador. El motor de avatar del aula original permanece sin modificación; conectar LiveAvatar exigirá validar claves, autorizaciones y costo de sesión en el motor existente.
 - El aula y el examen están preparados, pero no se declaran listos para estudiantes hasta instalar Code/Index, actualizar **el mismo despliegue /exec** y realizar pruebas reales de sesión, video, audio, persistencia y preguntas. El bloqueo visual de YouTube no prueba que una persona haya visto el video íntegramente.
 - Reversión: la versión previa permanece en GitHub main (commits anteriores), y los dos archivos Apps Script pueden restaurarse desde los respaldos v0.1.17 y v0.1.19.
+
+
+## V0.2.4 — acceso directo desde GitHub (30 noviembre 2026)
+- **Vigente:** los alumnos ingresan únicamente por https://ascenzotech.github.io/UniECO/ y escriben su nómina, sin contraseña. GitHub presenta el portal y envía la solicitud de validación al despliegue existente de Inducción ECO en Apps Script.
+- `aula-config.js` contiene la URL pública oficial del despliegue ya proporcionada por el responsable de la aplicación. No contiene credenciales, claves de API ni datos personales. Se retiró la dependencia de que los alumnos visiten previamente la vista `?vista=alumno` de Apps Script.
+- `sw.js` incrementa la caché estática a `unieco-static-v024` para servir la nueva configuración al actualizar la PWA.
+- No se cambian el proyecto Google Apps Script, `Code.gs`, `Index.html`, Google Sheets, el aula original ni los exámenes de Inducción ECO. Las instrucciones anteriores del README sobre entrar primero por Apps Script quedan superadas por esta versión.
+- Pruebas: lectura de archivos GitHub y compilación sintáctica del JavaScript; **pendiente la verificación funcional de mensajes iframe en Safari** con el Apps Script desplegado.
+- Revertir `aula-config.js` a SHA `e6819780adbde374259f23ebdca2872eddfeb1c8` y `sw.js` a SHA `b635c9ce93b8f3437636b88bf204383353a00d2f`, si se requiere recuperar el comportamiento anterior.
