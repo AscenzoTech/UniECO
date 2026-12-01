@@ -17,7 +17,7 @@
 .intro{margin:22px 0 18px}.intro h2{margin:0 0 8px}.list{display:grid;gap:10px;margin:16px 0 28px}
 .topic{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #dce3e7;border-radius:12px;padding:13px 15px;min-height:66px}
 .topic-index{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#f1f4f5;color:#52616a;font-size:13px;font-weight:750}
-.topic-info{flex:1;min-width:0}.topic-info strong{display:block;font-size:15px;line-height:1.35}.topic-info small{font-size:12px;color:#69777e}
+.topic-info{flex:1;min-width:0}.topic-info strong{display:block;font-size:15px;line-height:1.35}.topic-info small{font-size:12px;color:#69777e}.topic-progress{height:6px;margin-top:8px;background:#e5eaed;border-radius:99px;overflow:hidden}.topic-progress-fill{display:block;height:100%;background:#247858;border-radius:inherit;transition:width .2s ease}
 .phase{background:#f4f6f7;border:1px solid #e0e5e8;border-radius:10px;padding:12px 14px;color:#4a5962;font-size:13px;line-height:1.5}
 
 /* Cabecera con logotipo horizontal ECO · Coca-Cola · La Costa. */
@@ -77,8 +77,31 @@ else{
   const title=document.createElement('strong');title.textContent=t.titulo;
   const status=document.createElement('small');
   const done=Boolean(t.resultado)||(!presencial&&Boolean(progress?.completed)&&!t.evaluacion);
-  status.textContent=presencial?(done?'Evaluación registrada':'Evaluación disponible'):done?'Concluido':progress?.seconds?'En proceso':t.video?'Video disponible':t.evaluacion?'Evaluación disponible':'Material del tema';
+  const hasVideo=!presencial&&Boolean(t.video);
+  const completedVideo=Boolean(progress?.completed)||(hasVideo&&Boolean(t.resultado));
+  const seconds=Math.max(0,Number(progress?.seconds)||0);
+  const duration=Math.max(0,Number(progress?.duration)||0);
+  // El porcentaje refleja la posición de reproducción almacenada.
+  // Solo se muestra 100% cuando el backend confirmó la finalización.
+  const percent=completedVideo?100:duration>0?Math.min(99,Math.max(0,Math.floor(seconds/duration*100))):0;
+  if(presencial){
+   status.textContent=done?'Evaluación registrada':'Evaluación disponible';
+  }else if(hasVideo){
+   status.textContent=done?'Concluido · Video: '+percent+'%':completedVideo&&t.evaluacion?'Video: 100% · Evaluación pendiente':'Avance del video: '+percent+'%'+(seconds>0&&!duration?' · calculando duración':'');
+  }else{
+   status.textContent=done?'Concluido':t.evaluacion?'Evaluación disponible':'Material del tema';
+  }
   info.append(title,status);
+  if(hasVideo){
+   const track=document.createElement('div');
+   track.className='topic-progress';
+   track.setAttribute('role','progressbar');
+   track.setAttribute('aria-label','Avance del video de '+t.titulo);
+   track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');
+   track.setAttribute('aria-valuenow',String(percent));
+   const fill=document.createElement('span');fill.className='topic-progress-fill';
+   fill.style.width=percent+'%';track.append(fill);info.append(track);
+  }
   if(presencial&&done){const tag=document.createElement('span');tag.textContent='Completada';tag.className='button course-action';tag.style.cssText='background:#eef6f0;color:#276142;pointer-events:none';item.append(order,info,tag);return item;}
   const link=document.createElement('a');link.href=(presencial?'./evaluacion-eco.html?tema=':'./aula-eco.html?tema=')+encodeURIComponent(t.id);
   link.className='button course-action';link.textContent=presencial?'Realizar evaluación':done?'Consultar':'Entrar al aula';link.style.flexShrink='0';
