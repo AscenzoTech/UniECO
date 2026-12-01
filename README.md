@@ -116,3 +116,15 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 - Pruebas: comparación automatizada de resultados entre la función original y la optimizada para inscripción activa, nómina sin inscripción, convocatoria finalizada y encabezados incorrectos. Resultados y errores idénticos; en simulación, aperturas 5→1 y lecturas de celdas 10→5. Pruebas de consumo único y caducidad del temario en el navegador.
 - **No hay benchmark real** de tiempos de Apps Script todavía; el rendimiento debe verificarse en Safari después de actualizar el despliegue existente.
 - Reversión GitHub: `eco-bridge.js` al blob `af05aaaf7b93a0d88f8a6dd8dca8a30d421b4f51`, `induccion.html` al blob `ca4c05fc900dbb9d64872535311de3a5f509e65b` y `sw.js` al blob `cc750e197eee321ccb582e81bb2d938b36586966`. Code.gs vuelve al archivo v0.1.24.
+
+
+## V0.2.8 — dos modalidades por inscripción (30 noviembre 2026)
+- **En línea:** el estudiante mantiene su aula audiovisual y evaluación; el requisito de video sigue aplicándose antes de presentar el examen.
+- **Presencial:** el alumno ve exclusivamente temas con evaluación y entra directamente al examen, sin abrir ni completar videos. Los temas sin examen dependen de la asistencia validada por RH, no de un porcentaje ficticio de visualización.
+- El backend actual requiere **Code.gs v0.1.26** y la administración requiere **Index.html v0.1.26**, ambos en el proyecto EXISTENTE de Inducción ECO y publicados juntos como nueva versión del mismo despliegue.
+- Base actual: pestaña `Inscripciones` agrega la columna K `Modalidad_Alumno`. El backend realiza migración automática conservadora al primer acceso: comprueba encabezados de A:J y que K esté vacía, preserva los datos originales y retrocompleta la modalidad según la convocatoria original. No crea otra base. Si K contiene datos inesperados, la migración se detiene.
+- El administrador elige En línea/Presencial al inscribir y puede cambiarlo en Resultados > Cambiar modalidad; se deja constancia en Bitácora. El CSV y la lista de resultados incluyen modalidad.
+- El backend valida siempre la inscripción ACTIVA; para modalidad presencial quita videoUrl y documentos del dato de tema, y el requisito de video se omite únicamente en presencial. Un intento de guardar progreso audiovisual desde presencial se rechaza.
+- Respaldo de la hoja maestra realizado en Drive (copia fechada). No se modificaron datos en vivo durante la edición del código; la migración ocurrirá solo al instalar el nuevo Code.gs.
+- Pruebas locales: sintaxis JavaScript, inscripción/tema/portal/en línea, asistencia por inscripción, resultados administrativos, migración segura e idempotente. Pendiente probarlo con el despliegue real de Google Apps Script y Safari.
+- Reversión GitHub: `induccion.html` SHA `e358bd7ecb68d32fcc13ceed39dac399ad769a63`, `aula-eco.html` SHA `78ac10ae789528e2605259bcd1ab7db2dd849dfe`, `sw.js` SHA `f4acd43676de1f7ed6ea182781a959fa6c3b8441`. Reversión Apps Script: Code.gs v0.1.25 e Index.html v0.1.23. Para revertir la estructura de Sheets, restaurar desde el respaldo si fuera necesario.
