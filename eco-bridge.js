@@ -68,6 +68,24 @@ function firstPortal(){
     return {portal:d.portal,progreso:d.progreso||{}};
   }catch(_){return null;}
 }
+/* Progresión secuencial para el alumno. No hace consultas nuevas: utiliza
+   temas, evaluaciones y avance que ya entrega el portal autenticado.
+   Recursos sin video ni evaluación no detienen la secuencia. */
+function courseSequence(portal,progreso={}){
+ const conv=portal?.convocatorias?.[0];
+ if(!conv||!Array.isArray(conv.temas))return [];
+ const presencial=conv.modalidad==='Presencial';
+ const visibles=conv.temas.filter(t=>presencial?Boolean(t.evaluacion):Boolean(t.video||t.manual||t.diapositivas||t.evaluacion||t.id==='IND-02'))
+   .slice().sort((a,b)=>Number(a.orden||0)-Number(b.orden||0));
+ let puedeEntrar=true;
+ return visibles.map(t=>{
+   const requisito=Boolean(t.evaluacion||(!presencial&&t.video));
+   const concluido=t.evaluacion?Boolean(t.resultado):!presencial&&t.video?Boolean(progreso?.[t.id]?.completed):false;
+   const habilitado=puedeEntrar;
+   if(requisito&&!concluido)puedeEntrar=false;
+   return {tema:t,habilitado,concluido,requisito};
+ });
+}
 async function logout(){try{if(session())await request('logout');}catch(_){}finally{clear();}}
-window.UNE=Object.freeze({connect,request,login,logout,session,clear,backend,firstPortal});
+window.UNE=Object.freeze({connect,request,login,logout,session,clear,backend,firstPortal,courseSequence});
 })();
