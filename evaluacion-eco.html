@@ -7,6 +7,9 @@ $('back').href='./aula-eco.html?tema='+encodeURIComponent(temaId);
 (async()=>{
  try{
   const [tema,portal]=await Promise.all([UNE.request('tema',{idTema:temaId}),UNE.request('portal')]);
+  const paso=UNE.courseSequence(portal.portal,portal.progreso||{}).find(p=>p.tema.id===temaId);
+  if(!paso?.habilitado)throw Error('Esta evaluación está bloqueada. Concluye el tema anterior para continuar.');
+  if(tema.modalidad==='Presencial')$('back').href='./induccion.html';
   if(tema.yaRespondio)throw Error('Esta evaluación ya fue registrada.');
   const bank=Array.isArray(tema.preguntas)?tema.preguntas:[];
   if(!tema.evaluacion||!bank.length)throw Error('Este tema no tiene un examen disponible.');
