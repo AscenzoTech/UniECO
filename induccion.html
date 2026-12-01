@@ -19,6 +19,12 @@
 .topic-index{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#f1f4f5;color:#52616a;font-size:13px;font-weight:750}
 .topic-info{flex:1;min-width:0}.topic-info strong{display:block;font-size:15px;line-height:1.35}.topic-info small{font-size:12px;color:#69777e}.topic-progress{height:6px;margin-top:8px;background:#e5eaed;border-radius:99px;overflow:hidden}.topic-progress-fill{display:block;height:100%;background:#247858;border-radius:inherit;transition:width .2s ease}
 .phase{background:#f4f6f7;border:1px solid #e0e5e8;border-radius:10px;padding:12px 14px;color:#4a5962;font-size:13px;line-height:1.5}
+.topic-locked{background:#f0f2f3;border-color:#e0e4e7;box-shadow:none}
+.topic-locked .topic-index{background:#e3e7e9;color:#677780}
+.topic-locked .topic-info strong{color:#78858c}
+.topic-locked .topic-info small{color:#7b878d}
+.topic-lock{min-height:36px;min-width:112px;padding:7px 10px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:#e2e6e8!important;color:#66757c!important;border:1px solid #d6dce0;font-size:12px;font-weight:650;white-space:nowrap;cursor:not-allowed}
+
 
 /* Cabecera con logotipo horizontal ECO · Coca-Cola · La Costa. */
 header.eco-brand{background:#000;padding:12px 18px;text-align:center;border:0}
@@ -70,7 +76,7 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
 if(!UNE.session())location.replace('./index.html');
 else{
  const $=id=>document.getElementById(id),cont=$('themes');
- const card=(t,i,progress,presencial)=>{
+ const card=(t,i,progress,presencial,habilitado)=>{
   const item=document.createElement('article');item.className='topic';
   const order=document.createElement('span');order.className='topic-index';order.textContent=String(t.orden||i+1).padStart(2,'0');
   const info=document.createElement('div');info.className='topic-info';
@@ -102,6 +108,16 @@ else{
    const fill=document.createElement('span');fill.className='topic-progress-fill';
    fill.style.width=percent+'%';track.append(fill);info.append(track);
   }
+  if(!habilitado){
+   item.classList.add('topic-locked');item.setAttribute('aria-disabled','true');
+   status.textContent='Concluye el tema anterior para continuar';
+   const lock=document.createElement('span');
+   lock.className='course-action topic-lock';
+   lock.textContent='🔒 Bloqueado';
+   lock.setAttribute('aria-label','Tema bloqueado. Primero concluye el tema anterior');
+   item.append(order,info,lock);
+   return item;
+  }
   if(presencial&&done){const tag=document.createElement('span');tag.textContent='Completada';tag.className='button course-action';tag.style.cssText='background:#eef6f0;color:#276142;pointer-events:none';item.append(order,info,tag);return item;}
   const link=document.createElement('a');link.href=(presencial?'./evaluacion-eco.html?tema=':'./aula-eco.html?tema=')+encodeURIComponent(t.id);
   link.className='button course-action';link.textContent=presencial?'Realizar evaluación':done?'Consultar':'Entrar al aula';link.style.flexShrink='0';
@@ -116,11 +132,11 @@ else{
    document.querySelector('.intro .muted').textContent='Temas de Inducción ECO · '+String(conv.fecha||'');
    cont.replaceChildren();
    const presencial=conv.modalidad==='Presencial';
-   const themes=presencial?conv.temas.filter(t=>t.evaluacion):conv.temas.filter(t=>t.video||t.manual||t.diapositivas||t.evaluacion||t.id==='IND-02');
+   const secuencia=UNE.courseSequence(data.portal,data.progreso||{});
    document.querySelector('.intro h2').textContent=presencial?'Evaluaciones de Inducción ECO':'Bienvenido, '+String(data.portal.alumno||'');
    document.querySelector('.intro .muted').textContent=presencial?'Modalidad presencial · '+String(data.portal.alumno||'')+' · '+(conv.asistenciaRegistrada?'Asistencia registrada':'Asistencia pendiente de registro por RH'):'Temas de Inducción ECO · '+String(conv.fecha||'');
-   themes.forEach((t,i)=>cont.append(card(t,i,(data.progreso||{})[t.id],presencial)));
-   if(!themes.length){const empty=document.createElement('p');empty.textContent='Por ahora no hay temas disponibles.';cont.append(empty);}
+   secuencia.forEach(({tema:t,habilitado},i)=>cont.append(card(t,i,(data.progreso||{})[t.id],presencial,habilitado)));
+   if(!secuencia.length){const empty=document.createElement('p');empty.textContent='Por ahora no hay temas disponibles.';cont.append(empty);}
    $('loading').hidden=true;$('portal').hidden=false;
   }catch(err){
    $('loading').textContent=err.message||'No se pudo recuperar el temario.';
