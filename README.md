@@ -97,3 +97,13 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 - No se cambian el proyecto Google Apps Script, `Code.gs`, `Index.html`, Google Sheets, el aula original ni los exámenes de Inducción ECO. Las instrucciones anteriores del README sobre entrar primero por Apps Script quedan superadas por esta versión.
 - Pruebas: lectura de archivos GitHub y compilación sintáctica del JavaScript; **pendiente la verificación funcional de mensajes iframe en Safari** con el Apps Script desplegado.
 - Revertir `aula-config.js` a SHA `e6819780adbde374259f23ebdca2872eddfeb1c8` y `sw.js` a SHA `b635c9ce93b8f3437636b88bf204383353a00d2f`, si se requiere recuperar el comportamiento anterior.
+
+
+## V0.2.6 — conexión de Inducción ECO sin iframe (30 noviembre 2026)
+- Se sustituye el puente oculto de Apps Script, incompatible en algunos navegadores, por un transporte directo al MISMO despliegue /exec. No se crea ningún proyecto, servidor ni base de datos nuevos.
+- Los alumnos entran exclusivamente desde GitHub con su nómina. \`eco-bridge.js\` envía operaciones por POST \`text/plain\` (sin preflight, respuesta opaca) y obtiene la respuesta mediante GET JSONP de ContentService con un identificador aleatorio de 128 bits. Nómina, token de sesión y respuestas de examen nunca aparecen en la URL GET.
+- Se requiere instalar \`Code_Induccion_ECO_UniECO_v0_1_24.txt\` como archivo COMPLETO \`Code.gs\` del mismo proyecto Apps Script y actualizar la versión de la implementación existente (misma URL). El \`Index.html\` de Apps Script no se cambia.
+- El nuevo \`doPost(e)\` permite solo operaciones del alumno y delega en la función de validación previa \`uniEcoBridge\`; \`doGet(e)\` incorpora únicamente la ruta \`?vista=unieco_result\` para respuestas identificadas. El resto de funciones administrativas y de exámenes queda intacto.
+- Protocolo idempotente por identificador de solicitud mientras esté en caché y expiración breve de respuestas. **No habilita autenticación fuerte:** por decisión del prototipo el único factor de entrada es la nómina; los permisos y datos deben limitarse en operación real.
+- Verificaciones: sintaxis del Code.gs en Node, pruebas locales de POST/JSONP (éxito, error, pendiente, nombre de callback), y prueba simulada de login y consulta desde el cliente. Prueba real de Safari, Apps Script, calificación y desempeño pendiente después del despliegue del código.
+- Recuperación: \`eco-bridge.js\` SHA \`01bdd440c4e51b0cc76c8677bd7b41dced08e092\` y \`sw.js\` SHA \`82fc0b9d5e81afcf8a8f20e1537a60923e717b67\`; Code.gs previo v0.1.23 disponible como respaldo local.
