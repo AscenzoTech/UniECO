@@ -24,9 +24,9 @@ function connect(){
  if(ready)return Promise.resolve();
  if(promise)return promise;
  const url=backend();nonce=crypto.randomUUID();url.searchParams.set('vista','unieco_bridge');url.searchParams.set('nonce',nonce);
- frame=document.createElement('iframe');frame.title='Comunicación con Inducción ECO';frame.hidden=true;frame.style.display='none';frame.src=url.href;
+ frame=document.createElement('iframe');frame.title='Comunicación con Inducción ECO';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;frame.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;z-index:-1';frame.src=url.href;
  promise=new Promise((resolve,reject)=>{
-  const timer=setTimeout(()=>{if(!ready){promise=null;reject(Error('No fue posible abrir la conexión con Apps Script. Comprueba el despliegue y sus permisos.'));}},18000);
+  let frameLoaded=false;const timer=setTimeout(()=>{if(!ready){promise=null;reject(Error(frameLoaded?'La página de conexión se cargó, pero no respondió al portal de GitHub. Revisa que el enlace de diagnóstico muestre «Conexión UniECO» y no el panel administrativo.':'Safari no permitió cargar el puente de Apps Script. Comprueba el despliegue y el acceso desde este navegador.'));}},20000);
   function listener(e){const d=e.data||{};if(!TRUSTED.test(e.origin)||d.source!=='UNE_BRIDGE'||d.nonce!==nonce)return;
    if(d.type==='ready'){peer=e.source;peerOrigin=e.origin;ready=true;clearTimeout(timer);resolve();return;}
    if(d.type==='response'){
@@ -35,6 +35,7 @@ function connect(){
    }
   }
   window.addEventListener('message',listener);
+  frame.addEventListener('load',()=>{frameLoaded=true;},{once:true});
   frame.addEventListener('error',()=>{clearTimeout(timer);reject(Error('No se pudo cargar el puente de Apps Script.'));},{once:true});
   document.body.append(frame);
  });
