@@ -1,21 +1,15 @@
-/* UniECO · una sola aplicación de alumnos, mismo proyecto Apps Script.
-   La URL del despliegue /exec se entrega desde la vista alumno de Inducción ECO
-   y se conserva SOLO en la pestaña actual. No se guardan claves de IA aquí. */
+/* UniECO · configuración de conexión con Inducción ECO.
+   GitHub Pages es la única entrada del alumno.
+   Este es el URL público del despliegue EXISTENTE de Apps Script (no es una clave).
+   Nóminas, inscripciones y resultados se validan solamente en Apps Script. */
 (function(){'use strict';
- const key='unieco.induction.api.v1';
- const valid=value=>{
-  try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='script.google.com'&&/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname)&&!u.search&&!u.hash;}
-  catch(_){return false;}
- };
- const page=new URL(location.href),provided=page.searchParams.get('api')||'';
- let endpoint='';
- if(valid(provided)){
-  endpoint=provided;sessionStorage.setItem(key,endpoint);
+ const API_URL="https://script.google.com/macros/s/AKfycbwQOiX4cNALpHFuMoHaidIt33gRdiD2fbAqW2ocS6pHUsaq_j1KrH4Wv7PN7EUZuJiy/exec";
+ const page=new URL(location.href);
+ if(page.searchParams.has('api')){
   page.searchParams.delete('api');
   history.replaceState(history.state,'',page.pathname+page.search+page.hash);
- }else{
-  const saved=sessionStorage.getItem(key)||'';
-  if(valid(saved))endpoint=saved;
  }
- window.UE_AULA_CONFIG=Object.freeze({apiUrl:endpoint||null,avatarApiUrl:null});
+ // Descartar configuraciones anteriores de pruebas y usar siempre el despliegue oficial.
+ try{sessionStorage.removeItem('unieco.induction.api.v1');}catch(_){}
+ window.UE_AULA_CONFIG=Object.freeze({apiUrl:API_URL,avatarApiUrl:null});
 })();
