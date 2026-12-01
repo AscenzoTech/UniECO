@@ -84,7 +84,11 @@ const temaId=new URLSearchParams(location.search).get('tema');
 if(!/^IND-\d{2}$/.test(String(temaId||'')))throw Error('Tema no válido');
 let tema,progresoInicial={};
 try{
- [tema,{progreso:progresoInicial}]=await Promise.all([UNE.request('tema',{idTema:temaId}),UNE.request('portal')]);
+ const [detalle,datos]=await Promise.all([UNE.request('tema',{idTema:temaId}),UNE.request('portal')]);
+ const paso=UNE.courseSequence(datos.portal,datos.progreso||{}).find(p=>p.tema.id===temaId);
+ if(!paso?.habilitado)throw Error('Este tema está bloqueado. Concluye el tema anterior para continuar.');
+ tema=detalle;
+ progresoInicial=datos.progreso||{};
 }catch(e){
  document.querySelector('main').textContent='No fue posible abrir el aula: '+e.message;
  throw e;
