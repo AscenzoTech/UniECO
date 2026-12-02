@@ -114,18 +114,15 @@ html.unieco-lesson-mode .media-side>.voice-feedback{order:5;min-height:40px;disp
  .workspace{gap:10px}
  .chat-side .history{height:clamp(150px,24svh,250px)}
 }
-/* v0.3.4: panel de voz solo para validación privada. */
-#rtPanel{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;padding:16px;color:#26343a;background:rgba(238,241,243,.94);overflow:auto}
-#rtPanel h2{font-size:clamp(16px,2.4vw,24px);margin:0}#rtPanel p{font-size:clamp(12px,1.6vw,15px);margin:0}
-#rtWave{display:flex;align-items:center;gap:5px;height:42px}#rtWave i{width:5px;height:32px;border-radius:5px;background:#53716a;animation:rtwave 1.2s ease-in-out infinite}
-#rtWave i:nth-child(3n){animation-delay:.2s}#rtWave i:nth-child(3n+1){animation-delay:.4s}
-#rtPanel[data-state="connecting"] #rtWave i{background:#84929a}
-@keyframes rtwave{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(.85)}}@media(prefers-reduced-motion:reduce){#rtWave i{animation:none}}
-#rtAudio{width:min(100%,340px);height:35px}#rtClock{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+/* v0.3.6: reutiliza la capa original y su medidor de audio real. */
+#voiceOverlay[data-realtime="true"]{z-index:4}
+#voiceOverlay[data-realtime="true"] .voice-wave{opacity:1}
+#rtAudio{width:min(100%,340px);height:35px;pointer-events:auto}
+#rtClock{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 </style></head><body><main><header><div class="brand-heading"><img class="brand-logo" src="Instructor_Virtual_ECO_logo_transparente.webp" width="220" height="34" alt="Embotelladora de Colima · Coca-Cola · Cervecería de la Costa"><h1>Universidad ECO</h1></div><div class="header-tools"><div class="tag">Bienvenida a ECO</div><button id="settings" class="secondary" type="button" aria-label="Diagnóstico y configuración" title="Diagnóstico y configuración" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 2-.7 2.4-2 .9-2.3-1L2.3 9l1.7 1.8v2.4L2.3 15 5 19.7l2.3-1 2 .9.7 2.4h4l.7-2.4 2-.9 2.3 1 2.7-4.7-1.7-1.8v-2.4L21.7 9 19 4.3l-2.3 1-2-.9L14 2z"/></svg></button></div></header>
 <p><a href="./mis-cursos.html" style="color:#415969;font-weight:700">← Mis Cursos ECO</a></p><style>#settings,#tools{display:none!important}</style><section class="panel"><div class="workspace">
 <div class="media-side"><div class="countdown" id="countdown" data-level="idle"><div class="clockrow"><span class="tag">Tiempo restante</span><span class="clockvalue" id="clockValue" role="timer" aria-live="off">--:--</span></div><progress id="clockBar" class="clockbar" max="60" value="0" aria-label="Segundos estimados restantes"></progress></div>
-<div class="video lesson-frame" id="mediaFrame"><div id="lessonPlayer" hidden></div><div id="lessonLoading" class="lesson-loading" role="status" aria-live="polite"><span class="lesson-loading-spinner" aria-hidden="true"></span><span class="lesson-loading-message">Preparando video de Inducción ECO…</span></div><section id="lessonFinish" class="lesson-finish" aria-labelledby="finishTitle" hidden><div class="finish-content"><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg><h2 id="finishTitle">¡Has finalizado la clase!</h2><p>¿Qué deseas hacer ahora?</p><div class="finish-options"><button id="lessonTalk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1 6-11h4a7 7 0 0 1 7 7Z"/><path d="M8 10h8m-8 4h5"/></svg>Dialogar con tu instructor<small>Resuelve tus dudas.</small></button><button id="lessonEvaluate" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg>Realizar evaluación<small>Pon a prueba tus conocimientos.</small></button></div><button id="lessonReplay" class="finish-replay" type="button">↻ Volver a ver la clase</button></div></section><section id="lessonDialogue" class="lesson-finish" aria-labelledby="dialogueTitle" hidden><div class="finish-content"><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1 6-11h4a7 7 0 0 1 7 7Z"/><path d="M8 10h8m-8 4h5"/></svg><h2 id="dialogueTitle">Dialoga con tu instructor</h2><p>¿Tienes alguna duda sobre lo que aprendiste?</p><p>Mantén presionado el micrófono, espera la señal para hablar, formula tu pregunta y suelta el botón.</p><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg></div></section><video id="video" playsinline autoplay controls hidden></video><section id="rtPanel" data-state="connecting" hidden><div id="rtWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h2>Conversando con tu instructor</h2><p id="rtPhase" role="status">Conectando…</p><span id="rtClock" role="timer" aria-live="off">05:00</span><audio id="rtAudio" autoplay playsinline controls hidden></audio></section><div id="voiceOverlay" class="voice-overlay" data-state="starting" hidden><div class="voice-wave" id="voiceWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong id="voiceOverlayTitle" role="status" aria-live="polite">Preparando micrófono…</strong><small id="voiceOverlayHint">Mantén presionado</small></div></div>
+<div class="video lesson-frame" id="mediaFrame"><div id="lessonPlayer" hidden></div><div id="lessonLoading" class="lesson-loading" role="status" aria-live="polite"><span class="lesson-loading-spinner" aria-hidden="true"></span><span class="lesson-loading-message">Preparando video de Inducción ECO…</span></div><section id="lessonFinish" class="lesson-finish" aria-labelledby="finishTitle" hidden><div class="finish-content"><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg><h2 id="finishTitle">¡Has finalizado la clase!</h2><p>¿Qué deseas hacer ahora?</p><div class="finish-options"><button id="lessonTalk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1 6-11h4a7 7 0 0 1 7 7Z"/><path d="M8 10h8m-8 4h5"/></svg>Dialogar con tu instructor<small>Resuelve tus dudas.</small></button><button id="lessonEvaluate" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg>Realizar evaluación<small>Pon a prueba tus conocimientos.</small></button></div><button id="lessonReplay" class="finish-replay" type="button">↻ Volver a ver la clase</button></div></section><section id="lessonDialogue" class="lesson-finish" aria-labelledby="dialogueTitle" hidden><div class="finish-content"><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1 6-11h4a7 7 0 0 1 7 7Z"/><path d="M8 10h8m-8 4h5"/></svg><h2 id="dialogueTitle">Dialoga con tu instructor</h2><p>¿Tienes alguna duda sobre lo que aprendiste?</p><p>Mantén presionado el micrófono, espera la señal para hablar, formula tu pregunta y suelta el botón.</p><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg></div></section><video id="video" playsinline autoplay controls hidden></video><div id="voiceOverlay" class="voice-overlay" data-state="starting" hidden><div class="voice-wave" id="voiceWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong id="voiceOverlayTitle" role="status" aria-live="polite">Preparando micrófono…</strong><small id="voiceOverlayHint">Mantén presionado</small><span id="rtClock" role="timer" aria-live="off" hidden>05:00</span><audio id="rtAudio" autoplay playsinline controls hidden></audio></div></div>
 
 <div id="lessonControls" class="lesson-controls"><span id="lessonProgress" class="lesson-progress" role="status">Inducción · Preparando video</span></div><div id="lessonCallSlot" class="lesson-call-slot"><div class="call-controls"><div class="call-side" id="startSlot" hidden><button id="start" type="button" aria-label="Iniciar avatar" title="Iniciar avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 9 6-4v14l-6-4"/></svg></button><span>Iniciar</span></div><div class="call-center"><button id="mic" class="connection" type="button" aria-label="Mantén presionado para hablar; suelta para enviar" aria-describedby="micHint" aria-pressed="false" title="Mantén presionado para hablar" data-state="idle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><span id="micHint" class="ptt-hint">Mantén presionado</span></div><div class="call-side" id="stopSlot" hidden><button id="stop" type="button" disabled aria-label="Colgar" title="Colgar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c0-2 4-5 9-5s9 3 9 5v3h-5v-4H8v4H3z"/></svg></button><span>Colgar</span></div></div></div><button id="lessonReturn" type="button" class="secondary" hidden>Volver al video</button><div class="statusgroup" aria-live="polite"><p id="status">Preparado para iniciar.</p><p id="videoStatus" class="small statusline">Video inactivo.</p><button id="audio" class="secondary audio-fallback" hidden disabled aria-label="Activar sonido o reproducir">Activar sonido / reproducir</button></div><div class="voice-feedback"><p id="micStatus" class="small statusline" role="status">Mantén presionado para hablar.</p><button id="cancelVoice" class="secondary" hidden>Cancelar voz</button><button id="micPermissionRetry" class="secondary" type="button" hidden>Habilitar micrófono</button></div></div>
 <div class="chat-side"><h2>Conversación</h2><p id="iaStatus" class="small statusline" aria-live="polite">Mantén presionado el micrófono para consultar al instructor.</p>
@@ -309,7 +306,7 @@ function warmVoiceRecorder(stream){
 function prepareMicPermission(manual=false){
   if(micPrepared()&&micPermission==='granted')return Promise.resolve(true);
   if(micPermissionTask)return micPermissionTask;
-  if(rec||!canRecord()||document.hidden||!micPageActive)return Promise.resolve(false);
+  if(rec||!(rtMode?!!navigator.mediaDevices?.getUserMedia:canRecord())||document.hidden||!micPageActive)return Promise.resolve(false);
   if(preparedMic)releasePreparedMic();
   const epoch=++micEpoch;
   micPermission='checking';micStatus('Preparando micrófono para las preguntas.');update();
@@ -318,22 +315,22 @@ function prepareMicPermission(manual=false){
     if(epoch!==micEpoch)return;
     micEpoch++;micPermissionTimer=null;micPermissionTask=null;micPermission='unavailable';
     micStatus('Autoriza el micrófono con el botón Habilitar micrófono.');update();
-  },manual?20000:6000);
+  },manual?20000:30000);
   micPermissionTask=(async()=>{
     let stream;
     try{
       stream=await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
       if(epoch!==micEpoch||document.hidden||!micPageActive){stream.getTracks().forEach(t=>t.stop());return false;}
       const tracks=stream.getAudioTracks();if(!tracks.some(t=>t.readyState==='live'))throw Error('Micrófono no disponible.');
-      tracks.forEach(t=>{t.enabled=KEEP_MIC_LIVE;t.addEventListener('ended',()=>{if(preparedMic!==stream)return;if(rec)cancelVoice('Micrófono desconectado. Habilítalo de nuevo.');releasePreparedMic();micPermission='unavailable';micStatus('Micrófono desconectado. Habilítalo de nuevo.');update();});});
+      tracks.forEach(t=>{t.enabled=!rtMode&&KEEP_MIC_LIVE;t.addEventListener('ended',()=>{if(preparedMic!==stream)return;if(rt)void rtFinish(rt,'Micrófono desconectado. Habilítalo de nuevo.');if(rec)cancelVoice('Micrófono desconectado. Habilítalo de nuevo.');releasePreparedMic();micPermission='unavailable';micStatus('Micrófono desconectado. Habilítalo de nuevo.');update();});});
       clearTimeout(micPermissionTimer);micPermissionTimer=null;
       preparedMic=stream;micStatus('Inicializando captura de audio…');
-      const warmed=await warmVoiceRecorder(stream);
+      const warmed=rtMode?null:await warmVoiceRecorder(stream);
       if(epoch!==micEpoch||document.hidden||!micPageActive||preparedMic!==stream||!micPrepared()){stream.getTracks().forEach(t=>t.stop());return false;}
-      preparedRecorder=warmed;micPermission='granted';return true;
+      preparedRecorder=warmed;if(rtMode)stream.getAudioTracks().forEach(t=>{t.enabled=false;});micPermission='granted';return true;
     }catch(_){if(stream&&preparedMic!==stream)stream.getTracks().forEach(t=>t.stop());if(epoch===micEpoch)micPermission='unavailable';return false;}
     finally{
-      if(epoch===micEpoch){clearTimeout(micPermissionTimer);micPermissionTimer=null;micPermissionTask=null;if(!document.hidden){if(!rec)micStatus(micPermission==='granted'?'Micrófono preparado. Mantén presionado para preguntar.':'Micrófono no disponible. Pulsa Habilitar micrófono o revisa el permiso del sitio.');update();}}
+      if(epoch===micEpoch){clearTimeout(micPermissionTimer);micPermissionTimer=null;micPermissionTask=null;if(!document.hidden){if(!rec)micStatus(micPermission==='granted'?(rtMode?'Micrófono preparado. Pulsa para conversar.':'Micrófono preparado. Mantén presionado para preguntar.'):'Micrófono no disponible. Pulsa Habilitar micrófono o revisa el permiso del sitio.');update();}}
     }
   })();
   return micPermissionTask;
@@ -341,7 +338,7 @@ function prepareMicPermission(manual=false){
 $('micPermissionRetry').onclick=()=>{prepareAudioFromGesture();void prepareMicPermission(true);};
 function configureSTT(server){sttAvailable=server.transcription===true;parallelAvailable=server.parallelConversation===true;if(!rec&&(!sttAvailable||!canRecord()))micStatus('Reconocimiento OpenAI no disponible. Puedes escribir tu pregunta.');update();}
 function renderVoiceOverlay(){
-  const overlay=$('voiceOverlay'),active=!!rec&&!rec.stopping&&!rec.cancelled;overlay.hidden=!active;
+  const overlay=$('voiceOverlay');if(rt)return;const active=!!rec&&!rec.stopping&&!rec.cancelled;overlay.hidden=!active;
   if(!active)return;
   const state=rec.capturing?'listening':'starting';overlay.dataset.state=state;
   const title=rec.capturing?'Escuchando…':'Preparando micrófono…',hint=rec.capturing?'Habla ahora':'Mantén presionado';
@@ -470,8 +467,8 @@ micButton.addEventListener('click',()=>{if(rtMode){if(rt)void rtFinish(rt,'Consu
 micButton.addEventListener('keydown',e=>{if(rtMode)return;if(e.key!==' '&&e.key!=='Enter')return;e.preventDefault();if(e.repeat||rec||micButton.disabled)return;heldKey=e.key;beginVoice();if(!rec)heldKey=null;});
 window.addEventListener('keyup',e=>{if(heldKey!==e.key)return;e.preventDefault();heldKey=null;prepareAudioFromGesture();stopVoice();});
 window.addEventListener('blur',()=>{if(rec&&rec.started&&!rec.stopping)cancelVoice('Dictado cancelado al perder el foco.');});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rt)void rtFinish(rt,'Conversación finalizada al ocultar el aula.',false);localResume=false;if(rec)cancelVoice('Dictado cancelado al ocultar la página.');releasePreparedMic();update();}else if(!LOCAL_TEST)void prepareMicPermission();});
-window.addEventListener('pageshow',e=>{micPageActive=true;if(e.persisted&&!document.hidden&&!LOCAL_TEST)void prepareMicPermission();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rt)void rtFinish(rt,'Conversación finalizada al ocultar el aula.',false);localResume=false;if(rec)cancelVoice('Dictado cancelado al ocultar la página.');releasePreparedMic();update();}else if(!rt)void prepareMicPermission();});
+window.addEventListener('pageshow',e=>{micPageActive=true;if(e.persisted&&!document.hidden&&!rt)void prepareMicPermission();});
 $('cancelVoice').onclick=()=>cancelVoice();
 if(!canRecord())micStatus('Este navegador no permite grabar audio. Puedes escribir tu pregunta.');
 function aiAllowed(){return !!aiAccess&&!contextUnavailable;}
@@ -585,17 +582,53 @@ $('stop').onclick=()=>{if(lessonMode&&!lessonView){returnToLesson();return;}if(s
 
 function rtRender(){
  if(!rtMode)return;
- const x=rt;$('rtPanel').hidden=!x;
+ const x=rt,overlay=$('voiceOverlay');
+ overlay.hidden=!x;overlay.dataset.realtime=String(!!x);$('rtClock').hidden=!x;
  $('mic').disabled=!x&&(busy||aiBusy||!!rec||closing||!!session||!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection);
  $('mic').dataset.state=x?(x.phase==='connected'?'listening':'starting'):'idle';
  $('mic').setAttribute('aria-pressed',String(!!x));
  const label=x?'Finalizar conversación':'Hablar con tu instructor';$('mic').setAttribute('aria-label',label);$('mic').title=label;$('micHint').textContent=label;
- $('micPermissionRetry').hidden=true;
+ $('micPermissionRetry').hidden=!!x||micPermission!=='unavailable'||!navigator.mediaDevices?.getUserMedia;
+ $('micPermissionRetry').disabled=!!x||busy||aiBusy;
  if(x){
-   $('rtPanel').dataset.state=x.phase;$('rtPhase').textContent=x.phase==='connected'?'Micrófono abierto · Habla naturalmente':x.phase==='permission'?'Habilitando micrófono…':'Conectando con tu instructor…';
-   $('voiceOverlay').hidden=true;$('lessonReturn').hidden=false;$('lessonReturn').disabled=false;
+   overlay.dataset.state=x.phase==='connected'?'listening':'starting';
+   $('voiceOverlayTitle').textContent=x.phase==='connected'?'Escuchando…':x.phase==='permission'?'Preparando micrófono…':'Conectando con tu instructor…';
+   $('voiceOverlayHint').textContent=x.phase==='connected'?'Habla naturalmente · Pulsa para finalizar':x.phase==='permission'?'Autoriza el micrófono si se solicita':'Micrófono preparado · Espera la conexión';
+   $('lessonReturn').hidden=false;$('lessonReturn').disabled=false;
    $('question').disabled=true;$('ask').disabled=true;$('readAnswer').disabled=true;$('newConversation').disabled=true;
  }
+}
+function rtStartMeter(x){
+ // Mismo patrón visual del aula anterior, calculado con muestras reales del micrófono.
+ try{
+   const ctx=gestureAudioContext;if(!ctx||!x.stream)return;
+   const source=ctx.createMediaStreamSource(x.stream),analyser=ctx.createAnalyser(),silent=ctx.createGain();
+   analyser.fftSize=512;silent.gain.value=0;source.connect(analyser);analyser.connect(silent);silent.connect(ctx.destination);
+   const samples=new Float32Array(analyser.fftSize),bars=Array.from($('voiceWave').children);
+   x.meter={source,analyser,silent,frame:null};
+   const tick=()=>{
+     if(rt!==x||x.ended||!x.meter)return;
+     const usable=ctx.state==='running'&&x.stream.getAudioTracks().some(t=>t.enabled&&!t.muted&&t.readyState==='live');
+     if(usable){analyser.getFloatTimeDomainData(samples);bars.forEach((bar,i)=>{let sum=0;const from=Math.floor(i*samples.length/bars.length),to=Math.floor((i+1)*samples.length/bars.length);for(let j=from;j<to;j++)sum+=samples[j]*samples[j];const level=Math.sqrt(sum/Math.max(1,to-from));bar.style.transform='scaleY('+Math.min(1,.12+Math.sqrt(level)*2.8)+')';});}
+     else bars.forEach(bar=>{bar.style.transform='scaleY(.12)';});
+     x.meter.frame=requestAnimationFrame(tick);
+   };
+   x.meter.frame=requestAnimationFrame(tick);
+ }catch(_){rtStopMeter(x);}
+}
+function rtStopMeter(x){
+ if(x.meter){const {frame,source,analyser,silent}=x.meter;x.meter=null;if(frame!==null)cancelAnimationFrame(frame);for(const node of [source,analyser,silent]){try{node.disconnect();}catch(_){}}}
+ Array.from($('voiceWave').children).forEach(bar=>{bar.style.transform='scaleY(.12)';});
+}
+async function rtAcquireMic(x){
+ // Reutilizar autorización y pista del aula; no volver a pedir acceso en cada consulta.
+ let ready=micPrepared()&&micPermission==='granted';
+ if(!ready){ready=await prepareMicPermission(true);}
+ if(x.ended||rt!==x)return null;
+ if(!ready||!micPrepared())throw Error('Autoriza el acceso al micrófono en tu navegador y vuelve a pulsar.');
+ const stream=preparedMic;
+ stream.getAudioTracks().forEach(t=>{t.enabled=true;});
+ return stream;
 }
 function rtDiag(x,extra=''){
  const remaining=x.deadline?Math.max(0,Math.min(RT_MAX,Math.ceil((x.deadline-Date.now())/1000))):RT_MAX;
@@ -644,7 +677,8 @@ function rtConnected(x){
 async function rtFinish(x,message,resume=true,leaving=false){
  if(!x||x.ended)return;
  x.ended=true;clearInterval(x.tick);clearTimeout(x.timeout);clearTimeout(x.connectTimeout);clearTimeout(x.disconnectTimer);
- x.stream?.getTracks().forEach(t=>t.stop());
+ rtStopMeter(x);
+ if(x.stream===preparedMic){x.stream?.getAudioTracks().forEach(t=>{t.enabled=false;});}else{x.stream?.getTracks().forEach(t=>t.stop());}
  if(x.dc?.readyState==='open'){try{x.dc.send(JSON.stringify({type:'session.close'}));}catch(_){}}
  x.pc?.close();const a=$('rtAudio');a.pause();a.srcObject=null;a.hidden=true;
  if(rt===x){
@@ -664,14 +698,13 @@ async function rtStart(){
  if(rtHealth&&rtHealth.courseContextReady===false){status('Falta configurar el documento privado de Inducción en Render.',true);return;}
  const x={token:null,phase:'permission',begin:performance.now(),wasPlaying:lessonReady&&lessonPlaying&&!lessonEnded,pausedAt:lessonTime(),captions:{},ended:false,handle:null,usage:null,deadline:0,serverStarted:false};
  rt=x;cancelLessonReturn();if(lessonReady)lessonPlayer.pauseVideo();lessonPlaying=false;lessonView=false;lessonDialoguePrompt=false;
- releasePreparedMic();try{window.speechSynthesis?.cancel();}catch(_){}
+ try{window.speechSynthesis?.cancel();}catch(_){}
  prepareAudioFromGesture();status('Habilitando micrófono…');iaStatus('Conectando con tu instructor…');rtDiag(x);update();
  const authPromise=rtGetGrant();authPromise.catch(()=>{});
  x.connectTimeout=setTimeout(()=>{if(rt===x&&x.phase!=='connected')void rtFinish(x,'No se completó la conexión. Intenta nuevamente.');},100000);
  try{
-  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});x.stream=stream;
-  if(x.ended){stream.getTracks().forEach(t=>t.stop());return;}
-  x.phase='connecting';update();
+  const stream=await rtAcquireMic(x);if(!stream||x.ended)return;x.stream=stream;
+  rtStartMeter(x);x.phase='connecting';update();
   const pc=x.pc=new RTCPeerConnection(),dc=x.dc=pc.createDataChannel('oai-events');
   pc.ontrack=e=>{if(x.ended)return;const a=$('rtAudio');a.srcObject=new MediaStream([e.track]);a.play().catch(()=>{if(rt===x){a.hidden=false;iaStatus('Pulsa reproducir para habilitar la voz.');}});};
   pc.onconnectionstatechange=()=>{if(x.ended)return;clearTimeout(x.disconnectTimer);if(pc.connectionState==='connected')rtConnected(x);else if(['failed','closed'].includes(pc.connectionState))void rtFinish(x,'Conexión de voz finalizada.');else if(pc.connectionState==='disconnected')x.disconnectTimer=setTimeout(()=>{if(pc.connectionState==='disconnected')void rtFinish(x,'Conexión de voz interrumpida.');},5000);};
@@ -696,7 +729,7 @@ function rtSetup(){
   rtHealth=d;rtModeKnown=true;
   const enabled=!!(d?.nativeAuth&&d?.configured&&d?.courseContextReady&&d?.classroomMotor==='voz');
   if(!enabled||rec||busy||aiBusy||session)return;
-  rtMode=true;releasePreparedMic();
+  rtMode=true;if(micPrepared()&&!micPermissionTask)preparedMic.getAudioTracks().forEach(t=>{t.enabled=false;});
   iaStatus('Pulsa el micrófono para conversar con tu instructor.');
   update();
   // Preparar permiso en paralelo al estudio, sin abrir una sesión de OpenAI.
@@ -706,4 +739,6 @@ function rtSetup(){
 
 window.addEventListener('pagehide',()=>{if(rt)void rtFinish(rt,'Conversación finalizada.',false,true);rtGrant=null;localResume=false;if(lessonReady&&!UE.load().completedVideo){const d=Number(lessonPlayer.getDuration())||0;if(d)UE.save({seconds:lessonTime(),duration:d});}cancelLessonReturn();clearInterval(lessonTick);if(lessonReady)lessonPlayer.pauseVideo();clearSpeech();stopClock();clearMediaWatch();aiAccess='';micPageActive=false;if(rec)cancelVoice();releasePreparedMic();if(gestureAudioContext){try{void gestureAudioContext.close().catch(()=>{});}catch(_){}gestureAudioContext=null;}if(session){try{session.stop().catch(()=>{});}catch(_){}}});if(lessonEnded){status('Clase finalizada. Elige cómo continuar.');}update();if(!lessonEnded&&LESSON_VIDEO)loadLesson();else showLessonProgress();if(!LOCAL_TEST){void prepareMicPermission();void request(endpoint()).then(d=>{if(!busy)configureSTT(d);}).catch(()=>micStatus('No se pudo comprobar el servidor.'));}else{micStatus('Pulsa Habilitar micrófono.');iaStatus('Instructor de '+tema.titulo+' disponible por voz y texto. Avatar animado pendiente de autorización.');}
 rtSetup();
+// La autorización local comienza al abrir el aula, antes de cualquier consulta facturable.
+void prepareMicPermission();
 </script></body></html>
