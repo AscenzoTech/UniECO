@@ -297,7 +297,7 @@ function scheduleLessonReturn(){if(!lessonMode||lessonView||lessonEnded)return;c
 function returnToLesson(){if(!lessonMode||lessonView||rec||busy||aiBusy||closing||speakingJob)return;cancelLessonReturn();clearSpeech();lessonView=true;video.muted=true;video.pause();const active=session;if(active)void closeVideo(active,'Consulta finalizada.');showLessonView();if(lessonReady&&!lessonEnded&&lessonHasPlayed){if(Math.abs(lessonTime()-lessonPausedAt)>1.5)lessonPlayer.seekTo(lessonPausedAt,true);lessonPlayer.playVideo();}if(lessonEnded)status('Clase de Inducción finalizada.');else if(!active)status('Clase de Inducción.');micStatus('Mantén presionado el micrófono para preguntar.');showLessonProgress();}
 function finishMenuAvailable(){return !rt&&lessonMode&&lessonView&&lessonEnded&&!lessonDialoguePrompt;}
 function finishMenuBusy(){return !!rt||busy||aiBusy||!!rec||closing||!!speakingJob||!!session||!!lessonConnection;}
-$('lessonTalk').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy())return;if(!rtModeKnown){micStatus(rtProbeError||'Preparando conexión con el instructor…');if(!rtProbeTask)void rtCheckHealth();return;}if(rtMode){void rtStart();return;}prepareAudioFromGesture();lessonDialoguePrompt=true;if(LOCAL_TEST&&!micPrepared())void prepareMicPermission(true);status('Mantén presionado el micrófono para preguntar.');update();showLessonProgress();};
+$('lessonTalk').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy())return;if(!rtModeKnown){micStatus(rtProbeError||'Preparando conexión con el instructor…');if(!rtProbeTask)void rtCheckHealth();return;}if(rtMode){lessonDialoguePrompt=true;prepareAudioFromGesture();status('Mantén presionado el micrófono para preguntar.');update();showLessonProgress();return;}prepareAudioFromGesture();lessonDialoguePrompt=true;if(LOCAL_TEST&&!micPrepared())void prepareMicPermission(true);status('Mantén presionado el micrófono para preguntar.');update();showLessonProgress();};
 $('lessonEvaluate').querySelector('small').textContent=tema.evaluacion&&!tema.yaRespondio&&tema.preguntas?.length?'Pon a prueba tus conocimientos.':'Regresa al listado de temas.';
 $('lessonEvaluate').childNodes.forEach(n=>{if(n.nodeType===3&&n.textContent.includes('Realizar evaluación'))n.textContent=tema.evaluacion&&!tema.yaRespondio&&tema.preguntas?.length?'Realizar evaluación':'Terminar tema';});
 $('lessonEvaluate').onclick=async()=>{if(!finishMenuAvailable()||finishMenuBusy())return;
@@ -532,15 +532,38 @@ async function sendRecording(r){
 }
 function startVoice(){if(rec||busy||aiBusy||!useOpenAI())return;void startOpenAI();}
 const micButton=$('mic');
-micButton.addEventListener('pointerdown',e=>{if(rtMode||!rtModeKnown)return;if(e.button!==0||e.isPrimary===false||rec||micButton.disabled)return;e.preventDefault();heldPointer=e.pointerId;try{micButton.setPointerCapture(e.pointerId);}catch(_){}beginVoice();if(!rec)heldPointer=null;});
-window.addEventListener('pointerup',e=>{if(heldPointer!==e.pointerId)return;heldPointer=null;prepareAudioFromGesture();stopVoice();});
-function cancelHeldPointer(e){if(heldPointer!==e.pointerId)return;heldPointer=null;cancelVoice('Dictado cancelado. Mantén presionado para volver a hablar.');}
+let rtHeldPointer=null,rtHeldKey=null;
+micButton.style.touchAction='none';
+micButton.addEventListener('pointerdown',e=>{
+ if(!rtModeKnown||e.button!==0||e.isPrimary===false||micButton.disabled)return;
+ if(rtMode){
+  if(rtHeldPointer!==null||rtHeldKey!==null)return;
+  e.preventDefault();rtHeldPointer=e.pointerId;try{micButton.setPointerCapture(e.pointerId);}catch(_){}
+  rtPress();return;
+ }
+ if(rec)return;e.preventDefault();heldPointer=e.pointerId;try{micButton.setPointerCapture(e.pointerId);}catch(_){}beginVoice();if(!rec)heldPointer=null;
+});
+window.addEventListener('pointerup',e=>{
+ if(rtHeldPointer===e.pointerId){rtHeldPointer=null;rtRelease();return;}
+ if(heldPointer!==e.pointerId)return;heldPointer=null;prepareAudioFromGesture();stopVoice();
+});
+function cancelHeldPointer(e){
+ if(rtHeldPointer===e.pointerId){rtHeldPointer=null;rtRelease(true);return;}
+ if(heldPointer!==e.pointerId)return;heldPointer=null;cancelVoice('Dictado cancelado. Mantén presionado para volver a hablar.');
+}
 window.addEventListener('pointercancel',cancelHeldPointer);micButton.addEventListener('lostpointercapture',cancelHeldPointer);
 micButton.addEventListener('contextmenu',e=>e.preventDefault());
-micButton.addEventListener('click',()=>{if(!rtModeKnown){micStatus(rtProbeError||'Preparando conexión con el instructor…');if(!rtProbeTask)void rtCheckHealth();return;}if(rtMode){if(rt)void rtFinish(rt,'Consulta finalizada.');else void rtStart();}});
-micButton.addEventListener('keydown',e=>{if(rtMode||!rtModeKnown)return;if(e.key!==' '&&e.key!=='Enter')return;e.preventDefault();if(e.repeat||rec||micButton.disabled)return;heldKey=e.key;beginVoice();if(!rec)heldKey=null;});
-window.addEventListener('keyup',e=>{if(heldKey!==e.key)return;e.preventDefault();heldKey=null;prepareAudioFromGesture();stopVoice();});
-window.addEventListener('blur',()=>{if(rec&&rec.started&&!rec.stopping)cancelVoice('Dictado cancelado al perder el foco.');});
+micButton.addEventListener('click',()=>{if(!rtModeKnown){micStatus(rtProbeError||'Preparando conexión con el instructor…');if(!rtProbeTask)void rtCheckHealth();}});
+micButton.addEventListener('keydown',e=>{
+ if(!rtModeKnown||e.key!==' '&&e.key!=='Enter')return;e.preventDefault();if(e.repeat||micButton.disabled)return;
+ if(rtMode){if(rtHeldKey!==null||rtHeldPointer!==null)return;rtHeldKey=e.key;rtPress();return;}
+ if(rec)return;heldKey=e.key;beginVoice();if(!rec)heldKey=null;
+});
+window.addEventListener('keyup',e=>{
+ if(rtHeldKey===e.key){e.preventDefault();rtHeldKey=null;rtRelease();return;}
+ if(heldKey!==e.key)return;e.preventDefault();heldKey=null;prepareAudioFromGesture();stopVoice();
+});
+window.addEventListener('blur',()=>{if(rt){rtHeldPointer=null;rtHeldKey=null;rtRelease(true);}if(rec&&rec.started&&!rec.stopping)cancelVoice('Dictado cancelado al perder el foco.');});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rt)void rtFinish(rt,'Conversación finalizada al ocultar el aula.',false);localResume=false;if(rec)cancelVoice('Dictado cancelado al ocultar la página.');releasePreparedMic();update();}else if(!rt)void prepareMicPermission();});
 window.addEventListener('pageshow',e=>{micPageActive=true;if(e.persisted&&!document.hidden&&!rt)void prepareMicPermission();});
 $('cancelVoice').onclick=()=>cancelVoice();
@@ -665,22 +688,23 @@ function rtRender(){
  if(rtDesired&&!rtMode&&!rec&&!busy&&!aiBusy&&!session&&!closing){
    rtMode=true;
    if(micPrepared()&&!micPermissionTask)preparedMic.getAudioTracks().forEach(t=>{t.enabled=false;});
-   iaStatus('Pulsa el micrófono para conversar con tu instructor.');
+   iaStatus('Mantén presionado el micrófono para preguntar.');
    void rtGetGrant().catch(()=>{});
  }
  if(!rtMode)return;
  const x=rt,overlay=$('voiceOverlay');
  overlay.hidden=!x;overlay.dataset.realtime=String(!!x);$('rtClock').hidden=!x;
  $('mic').disabled=!x&&(busy||aiBusy||!!rec||closing||!!session||!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection);
- $('mic').dataset.state=x?(x.phase==='connected'?'listening':'starting'):'idle';
- $('mic').setAttribute('aria-pressed',String(!!x));
- const label=x?'Finalizar conversación':'Hablar con tu instructor';$('mic').setAttribute('aria-label',label);$('mic').title=label;$('micHint').textContent=label;
+ const listening=!!x&&x.phase==='connected'&&x.held&&x.transmitting;
+ $('mic').dataset.state=listening?'listening':x&&x.phase!=='connected'?'starting':'idle';
+ $('mic').setAttribute('aria-pressed',String(listening));
+ const label=listening?'Suelta para enviar':x&&x.phase!=='connected'?'Conectando…':'Mantén presionado';$('mic').setAttribute('aria-label',listening?'Suelta para enviar tu pregunta':'Mantén presionado para hablar');$('mic').title=$('mic').getAttribute('aria-label');$('micHint').textContent=label;
  $('micPermissionRetry').hidden=!!x||micPermission!=='unavailable'||!navigator.mediaDevices?.getUserMedia;
  $('micPermissionRetry').disabled=!!x||busy||aiBusy;
  if(x){
-   overlay.dataset.state=x.phase==='connected'?'listening':'starting';
-   $('voiceOverlayTitle').textContent=x.phase==='connected'?'Escuchando…':x.phase==='permission'?'Preparando micrófono…':x.phase==='authorizing'?'Autorizando consulta…':'Conectando con tu instructor…';
-   $('voiceOverlayHint').textContent=x.phase==='connected'?'Habla naturalmente · Pulsa para finalizar':x.phase==='permission'?'Autoriza el micrófono si se solicita':'Todavía no envíes tu pregunta · Espera a Escuchando';
+   overlay.dataset.state=listening?'listening':'starting';
+   $('voiceOverlayTitle').textContent=x.phase==='connected'?(listening?'Escuchando…':x.turn==='waiting'?'Procesando tu pregunta…':x.turn==='answer'?'Instructor virtual':'Instructor preparado'):x.phase==='permission'?'Preparando micrófono…':x.phase==='authorizing'?'Autorizando consulta…':'Conectando con tu instructor…';
+   $('voiceOverlayHint').textContent=x.phase==='connected'?(listening?'Habla ahora · Suelta para enviar':'Mantén presionado para preguntar de nuevo'):x.held?'Mantén presionado · Espera a Escuchando':'Cuando esté listo, mantén presionado para preguntar';
    $('lessonReturn').hidden=false;$('lessonReturn').disabled=false;
    $('question').disabled=true;$('ask').disabled=true;$('readAnswer').disabled=true;$('newConversation').disabled=true;
  }
@@ -715,8 +739,31 @@ async function rtAcquireMic(x){
  if(!ready||(!RELEASE_IDLE_MIC&&!micPrepared()))throw Error('Autoriza el acceso al micrófono en tu navegador y vuelve a pulsar.');
  const stream=RELEASE_IDLE_MIC?await acquireClassCapture():preparedMic;
  if(x.ended||rt!==x){if(RELEASE_IDLE_MIC){stream?.getTracks().forEach(t=>t.stop());if(!rt&&!rec)classAudioMode('playback');}return null;}
- stream.getAudioTracks().forEach(t=>{t.enabled=true;});
+ // La pista solo transmite mientras se sostiene el botón y la conexión está lista.
+ stream.getAudioTracks().forEach(t=>{t.enabled=false;});
  return stream;
+}
+function rtSetTransmit(x,on){
+ const transmit=!!on&&x.held&&x.phase==='connected'&&!x.ended;
+ x.transmitting=transmit;
+ x.stream?.getAudioTracks().forEach(t=>{t.enabled=transmit;});
+ return transmit;
+}
+function rtPress(){
+ if(!rtMode)return;
+ if(!rt){void rtStart(true);return;}
+ const x=rt;if(x.ended||x.held)return;x.held=true;
+ prepareAudioFromGesture();
+ if(rtSetTransmit(x,true)){x.turn='listening';micStatus('Escuchando… Suelta para enviar.');}
+ else micStatus('Conectando con tu instructor…');
+ update();
+}
+function rtRelease(cancelled=false){
+ const x=rt;if(!x||x.ended||!x.held)return;
+ const sent=x.transmitting;x.held=false;rtSetTransmit(x,false);
+ if(sent){x.turn='waiting';micStatus(cancelled?'Micrófono cerrado.':'Micrófono cerrado · Esperando respuesta.');}
+ else {x.turn='ready';micStatus(x.phase==='connected'?'Mantén presionado para preguntar.':'Conectando… Después mantén presionado para preguntar.');}
+ update();
 }
 function rtDiag(x,extra=''){
  const remaining=x.deadline?Math.max(0,Math.min(RT_MAX,Math.ceil((x.deadline-Date.now())/1000))):RT_MAX;
@@ -760,11 +807,12 @@ function rtConnected(x){
  if(rt!==x||x.ended||x.phase==='connected')return;
  if(!x.handle||!x.remoteReady||x.dc?.readyState!=='open'||x.pc?.connectionState!=='connected')return;
  x.phase='connected';x.connectedMs=Math.round(performance.now()-x.begin);clearTimeout(x.connectTimeout);
- iaStatus('Micrófono abierto. Puedes hablar e interrumpir al instructor.');micStatus('Escuchando…');status('Conversación en tiempo real.');rtDiag(x);update();
+ if(rtSetTransmit(x,true)){x.turn='listening';micStatus('Escuchando… Suelta para enviar.');}else{x.turn='ready';micStatus('Mantén presionado para preguntar.');}
+ iaStatus('Mantén presionado para hablar; suelta para cerrar el micrófono.');status('Conversación en tiempo real.');rtDiag(x);update();
 }
 async function rtFinish(x,message,resume=true,leaving=false){
  if(!x||x.ended)return;
- x.ended=true;clearInterval(x.tick);clearTimeout(x.timeout);clearTimeout(x.connectTimeout);clearTimeout(x.disconnectTimer);
+ x.ended=true;x.held=false;rtSetTransmit(x,false);rtHeldPointer=null;rtHeldKey=null;clearInterval(x.tick);clearTimeout(x.timeout);clearTimeout(x.connectTimeout);clearTimeout(x.disconnectTimer);
  rtStopMeter(x);
  if(x.stream===preparedMic){x.stream?.getAudioTracks().forEach(t=>{t.enabled=false;});}else{x.stream?.getTracks().forEach(t=>t.stop());}
  if(x.dc?.readyState==='open'){try{x.dc.send(JSON.stringify({type:'session.close'}));}catch(_){}}
@@ -779,13 +827,13 @@ async function rtFinish(x,message,resume=true,leaving=false){
  if(x.handle){try{await rtPost('/api/voice/stop',x.token,{handle:x.handle},true);if(!rt&&!leaving)rtDiag(x,'Cierre confirmado por servidor');}
  catch(_){if(!rt&&!leaving)rtDiag(x,'Cierre remoto no confirmado');}}
 }
-async function rtStart(){
+async function rtStart(held=false){
  if(!rtMode||rt||busy||aiBusy||rec||closing||session)return;
 
  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){status('Este navegador no admite voz en tiempo real.',true);return;}
  if(rtHealth&&rtHealth.nativeAuth!==true){status('El instructor no está disponible temporalmente.',true);return;}
  if(rtHealth&&rtHealth.courseContextReady===false){const msg='El instructor no tiene disponible el contenido del curso.';status(msg,true);micStatus(msg);return;}
- const x={token:null,phase:'permission',begin:performance.now(),wasPlaying:lessonReady&&lessonPlaying&&!lessonEnded,pausedAt:lessonTime(),captions:{},ended:false,handle:null,usage:null,deadline:0,serverStarted:false,remoteReady:false};
+ const x={token:null,phase:'permission',begin:performance.now(),wasPlaying:lessonReady&&lessonPlaying&&!lessonEnded,pausedAt:lessonTime(),captions:{},ended:false,handle:null,usage:null,deadline:0,serverStarted:false,remoteReady:false,held:!!held,transmitting:false,turn:'ready'};
  rt=x;cancelLessonReturn();if(lessonReady)lessonPlayer.pauseVideo();lessonPlaying=false;lessonView=false;lessonDialoguePrompt=false;
  try{window.speechSynthesis?.cancel();}catch(_){}
  prepareAudioFromGesture();status('Habilitando micrófono…');iaStatus('Conectando con tu instructor…');rtDiag(x);update();
@@ -793,12 +841,12 @@ async function rtStart(){
  x.connectTimeout=setTimeout(()=>{if(rt===x&&x.phase!=='connected')void rtFinish(x,'No se completó la conexión con el instructor. Intenta nuevamente.');},100000);
  try{
   const stream=await rtAcquireMic(x);if(!stream||x.ended)return;x.stream=stream;
-  rtStartMeter(x);x.phase='authorizing';update();
+  rtSetTransmit(x,false);rtStartMeter(x);x.phase='authorizing';update();
   const pc=x.pc=new RTCPeerConnection(),dc=x.dc=pc.createDataChannel('oai-events');
   pc.ontrack=e=>{if(x.ended)return;const a=$('rtAudio');a.muted=false;a.srcObject=e.streams?.[0]||new MediaStream([e.track]);a.play().catch(()=>{if(rt===x){a.hidden=false;iaStatus('Pulsa reproducir para habilitar la voz.');micStatus('El navegador requiere activar la reproducción de voz.');}});};
   pc.onconnectionstatechange=()=>{if(x.ended)return;clearTimeout(x.disconnectTimer);if(pc.connectionState==='connected')rtConnected(x);else if(['failed','closed'].includes(pc.connectionState))void rtFinish(x,'Conexión de voz finalizada.');else if(pc.connectionState==='disconnected')x.disconnectTimer=setTimeout(()=>{if(pc.connectionState==='disconnected')void rtFinish(x,'Conexión de voz interrumpida.');},5000);};
   dc.onopen=()=>rtConnected(x);
-  dc.onmessage=e=>{if(x.ended)return;let m;try{m=JSON.parse(e.data);}catch(_){return;}if(m.type==='session.started'){x.serverStarted=true;rtConnected(x);}else if(m.type==='session.closed'){void rtFinish(x,'Conversación finalizada.');}else if(m.type==='session.input_transcript.delta'||m.type==='session.output_transcript.delta')rtAppend(x,m);else if(m.type==='session.usage.updated'&&Number.isFinite(m.usage?.seconds)){x.usage=m.usage;rtDiag(x);}else if(m.type==='error'){const msg='El instructor no pudo completar la conversación. Vuelve a iniciar.';void rtFinish(x,msg);}};
+  dc.onmessage=e=>{if(x.ended)return;let m;try{m=JSON.parse(e.data);}catch(_){return;}if(m.type==='session.started'){x.serverStarted=true;rtConnected(x);}else if(m.type==='session.closed'){void rtFinish(x,'Conversación finalizada.');}else if(m.type==='session.input_transcript.delta'||m.type==='session.output_transcript.delta'){rtAppend(x,m);if(m.type==='session.output_transcript.delta'&&!x.held&&x.phase==='connected'){x.turn='answer';micStatus('Instructor respondiendo · Mantén presionado para preguntar.');update();}}else if(m.type==='session.usage.updated'&&Number.isFinite(m.usage?.seconds)){x.usage=m.usage;rtDiag(x);}else if(m.type==='error'){const msg='El instructor no pudo completar la conversación. Vuelve a iniciar.';void rtFinish(x,msg);}};
   for(const t of stream.getAudioTracks())pc.addTrack(t,stream);
   await pc.setLocalDescription(await pc.createOffer());await rtIce(pc);if(x.ended)return;
   let token=await authPromise;if(x.ended)return;x.token=token;x.phase='connecting';update();
