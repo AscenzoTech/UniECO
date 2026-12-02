@@ -1,6 +1,6 @@
 /* UniECO v0.2.6: mismo Apps Script, POST + JSONP, sin iframe */
 (()=>{'use strict';
-const KEY='unieco.enrollment.session.v1',BOOT='unieco.login.first.portal.v1', actions=new Set(['login','logout','portal','tema','progreso','evaluacion','asistente','transcribir']);
+const KEY='unieco.enrollment.session.v1',BOOT='unieco.login.first.portal.v1', SNAP='unieco.portal.snapshot.v1', actions=new Set(['login','logout','portal','tema','progreso','evaluacion','asistente','transcribir']);
 function backend(){
  const value=String(window.UE_AULA_CONFIG?.apiUrl||'');
  let u;try{u=new URL(value);}catch(_){throw Error('Conexión de Inducción ECO no configurada.');}
@@ -8,7 +8,7 @@ function backend(){
  return u.href;
 }
 function session(){try{const s=JSON.parse(sessionStorage.getItem(KEY)||'null');return /^[a-f0-9-]{36}$/i.test(s?.token||'')?s:null;}catch(_){return null;}}
-function clear(){sessionStorage.removeItem(KEY);sessionStorage.removeItem(BOOT);}
+function clear(){sessionStorage.removeItem(KEY);sessionStorage.removeItem(BOOT);try{sessionStorage.removeItem(SNAP);}catch(_){}}
 function store(data){if(!/^[a-f0-9-]{36}$/i.test(data?.token||''))throw Error('No se recibió sesión válida.');sessionStorage.setItem(KEY,JSON.stringify({token:data.token}));}
 function connect(){backend();return Promise.resolve();}
 function poll(id){
@@ -29,6 +29,26 @@ function poll(id){
   document.head.append(script);
  });
 }
+function rememberPortal(data,token){
+ if(!token||session()?.token!==token||!Array.isArray(data?.portal?.convocatorias))return;
+ try{sessionStorage.setItem(SNAP,JSON.stringify({token,time:Date.now(),portal:data.portal,progreso:data.progreso||{}}));}catch(_){}
+}
+function cachedPortal(){
+ try{const d=JSON.parse(sessionStorage.getItem(SNAP)||'null');if(!d||d.token!==session()?.token||!Array.isArray(d.portal?.convocatorias)||Date.now()-d.time>30*60000)return null;return {portal:d.portal,progreso:d.progreso||{}};}catch(_){return null;}
+}
+function rememberProgress(token,input,result){
+ if(session()?.token!==token)return;
+ try{
+  const d=JSON.parse(sessionStorage.getItem(SNAP)||'null');
+  if(!d||d.token!==token||!d.portal?.convocatorias?.some(c=>c.temas?.some(t=>t.id===input.idTema)))return;
+  const old=d.progreso?.[input.idTema]||{};
+  const completed=old.completed===true||result?.completado===true;
+  const seconds=Math.max(Number(old.seconds)||0,Number(input.seconds)||0);
+  const duration=Math.max(Number(old.duration)||0,Number(input.duration)||0);
+  d.progreso={...d.progreso,[input.idTema]:{...old,seconds,duration,completed}};
+  sessionStorage.setItem(SNAP,JSON.stringify(d));
+ }catch(_){}
+}
 async function request(action,data={}){
  if(!actions.has(action))throw Error('Operación no permitida.');
  const s=session();
@@ -45,14 +65,16 @@ async function request(action,data={}){
   catch(e){if(++errors>=3)throw e;await new Promise(r=>setTimeout(r,1000));continue;}
   if(response?.pending){await new Promise(r=>setTimeout(r,delay));delay=Math.min(6000,Math.round(delay*1.65));continue;}
   if(response?.ok!==true)throw Error(response?.error||'Apps Script rechazó la operación.');
+  if(action==='portal')rememberPortal(response.data,s?.token);
+  if(action==='progreso')rememberProgress(s?.token,data,response.data);
   return response.data;
  }
  throw Error('El servidor tardó demasiado. Verifica el estado antes de repetir la operación.');
 }
 async function login(nomina){
-  sessionStorage.removeItem(BOOT);
+  sessionStorage.removeItem(BOOT);try{sessionStorage.removeItem(SNAP);}catch(_){}
   const d=await request('login',{nomina});
-  store(d);
+  store(d);rememberPortal(d,d.token);
   // El primer listado se recibió con la validación. Evitar volver a pedirlo
   // al cambiar de index.html a induccion.html (una sola lectura, una sola vez).
   try{sessionStorage.setItem(BOOT,JSON.stringify({token:d.token,time:Date.now(),portal:d.portal,progreso:d.progreso||{}}));}catch(_){}
@@ -87,5 +109,5 @@ function courseSequence(portal,progreso={}){
  });
 }
 async function logout(){try{if(session())await request('logout');}catch(_){}finally{clear();}}
-window.UNE=Object.freeze({connect,request,login,logout,session,clear,backend,firstPortal,courseSequence});
+window.UNE=Object.freeze({connect,request,login,logout,session,clear,backend,firstPortal,cachedPortal,courseSequence});
 })();
