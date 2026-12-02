@@ -43,6 +43,10 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 /* Burbuja de consulta: capa propia encima de YouTube y del indicador de voz. */
 #miniAvatarBubble{position:absolute;right:clamp(7px,1.4%,14px);bottom:clamp(7px,2.4%,14px);width:clamp(70px,24%,160px);aspect-ratio:1;box-sizing:border-box;border:2px solid rgba(255,255,255,.94);border-radius:50%;overflow:hidden;isolation:isolate;background:#22282d;box-shadow:0 3px 14px rgba(0,0,0,.42);z-index:6;pointer-events:none;clip-path:circle(50% at 50% 50%)}
 #miniAvatarBubble[hidden]{display:none!important}
+#miniAvatarBubble[data-full="true"]{inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;clip-path:none;box-shadow:none;z-index:3}
+.media-side .video #miniAvatarBubble[data-full="true"] #miniAvatarVideo{object-fit:contain;object-position:center;border-radius:0}
+#rtBudget{font-size:12px;color:#5b6069;font-variant-numeric:tabular-nums;font-weight:600}
+#rtBudget[data-empty="true"]{color:#a51420}
 .media-side .video #miniAvatarBubble #miniAvatarVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;border-radius:50%;z-index:0;pointer-events:none}
 #voiceOverlay[data-realtime="true"]{inset:auto auto 8px 8px;width:max-content;max-width:calc(100% - 36% - 16px);max-height:calc(100% - 16px);overflow:hidden;background:rgba(30,32,34,.82);border-radius:10px;gap:2px;padding:7px 10px;text-align:left;align-items:flex-start;justify-content:end;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 #voiceOverlay[data-realtime="true"] strong{font-size:clamp(11px,1.6vw,15px)}
@@ -146,7 +150,7 @@ html.unieco-lesson-mode .media-side>.voice-feedback{order:5;min-height:40px;disp
 <div class="media-side"><div class="countdown" id="countdown" data-level="idle"><div class="clockrow"><span class="tag">Tiempo restante</span><span class="clockvalue" id="clockValue" role="timer" aria-live="off">--:--</span></div><progress id="clockBar" class="clockbar" max="60" value="0" aria-label="Segundos estimados restantes"></progress></div>
 <div class="video lesson-frame" id="mediaFrame"><div id="lessonPlayer" hidden></div><div id="lessonLoading" class="lesson-loading" role="status" aria-live="polite"><span class="lesson-loading-spinner" aria-hidden="true"></span><span class="lesson-loading-message">Preparando video de Inducción ECO…</span></div><section id="lessonFinish" class="lesson-finish" aria-labelledby="finishTitle" hidden><div class="finish-content"><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg><h2 id="finishTitle">¡Has finalizado la clase!</h2><p>¿Qué deseas hacer ahora?</p><div class="finish-options"><button id="lessonTalk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1 6-11h4a7 7 0 0 1 7 7Z"/><path d="M8 10h8m-8 4h5"/></svg>Dialogar con tu instructor<small>Resuelve tus dudas.</small></button><button id="lessonEvaluate" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg>Realizar evaluación<small>Pon a prueba tus conocimientos.</small></button></div><button id="lessonReplay" class="finish-replay" type="button">↻ Volver a ver la clase</button></div></section><section id="lessonDialogue" class="lesson-finish" aria-labelledby="dialogueTitle" hidden><div class="finish-content"><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1 6-11h4a7 7 0 0 1 7 7Z"/><path d="M8 10h8m-8 4h5"/></svg><h2 id="dialogueTitle">Dialoga con tu instructor</h2><p>¿Tienes alguna duda sobre lo que aprendiste?</p><p>Mantén presionado el micrófono, espera la señal para hablar, formula tu pregunta y suelta el botón.</p><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg></div></section><video id="video" playsinline autoplay controls hidden></video><div id="miniAvatarBubble" hidden><video id="miniAvatarVideo" playsinline autoplay muted aria-label="Instructora virtual ECO"></video></div><audio id="miniAvatarAudio" autoplay playsinline hidden></audio><div id="voiceOverlay" class="voice-overlay" data-state="starting" hidden><div class="voice-wave" id="voiceWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong id="voiceOverlayTitle" role="status" aria-live="polite">Preparando micrófono…</strong><small id="voiceOverlayHint">Mantén presionado</small><span id="rtClock" role="timer" aria-live="off" hidden>05:00</span><audio id="rtAudio" autoplay playsinline controls hidden></audio></div></div>
 
-<div id="lessonControls" class="lesson-controls"><span id="lessonProgress" class="lesson-progress" role="status">Inducción · Preparando video</span><div id="lessonVolumeControls" class="lesson-volume" hidden><button id="lessonMute" class="secondary" type="button" aria-label="Silenciar video" title="Silenciar video" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path id="lessonSoundWaves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button><label id="lessonVolumeLabel" class="lesson-volume-slider"><span class="volume-caption">Volumen</span><input id="lessonVolume" type="range" min="0" max="100" step="1" value="100" aria-label="Volumen del video"><span id="lessonVolumeValue">100%</span></label><small id="lessonHardwareVolume" hidden>Volumen: botones o Centro de control</small></div></div><div id="lessonCallSlot" class="lesson-call-slot"><div class="call-controls"><div class="call-side" id="startSlot" hidden><button id="start" type="button" aria-label="Iniciar avatar" title="Iniciar avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 9 6-4v14l-6-4"/></svg></button><span>Iniciar</span></div><div class="call-center"><button id="mic" class="connection" type="button" aria-label="Mantén presionado para hablar; suelta para enviar" aria-describedby="micHint" aria-pressed="false" title="Mantén presionado para hablar" data-state="idle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><span id="micHint" class="ptt-hint">Mantén presionado</span></div><div class="call-side" id="stopSlot" hidden><button id="stop" type="button" disabled aria-label="Colgar" title="Colgar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c0-2 4-5 9-5s9 3 9 5v3h-5v-4H8v4H3z"/></svg></button><span>Colgar</span></div></div></div><button id="lessonReturn" type="button" class="secondary" hidden>Volver al video</button><div class="statusgroup" aria-live="polite"><p id="status">Preparado para iniciar.</p><p id="videoStatus" class="small statusline">Video inactivo.</p><button id="audio" class="secondary audio-fallback" hidden disabled aria-label="Activar sonido o reproducir">Activar sonido / reproducir</button></div><div class="voice-feedback"><p id="micStatus" class="small statusline" role="status">Mantén presionado para hablar.</p><small style="font-size:10px;color:#747b83">Aula V0.6.3 · Realtime Mini + Avatar</small><button id="cancelVoice" class="secondary" hidden>Cancelar voz</button><button id="micPermissionRetry" class="secondary" type="button" hidden>Habilitar micrófono</button></div></div>
+<div id="lessonControls" class="lesson-controls"><span id="rtBudget" role="status">Instructor · 05:00 disponibles</span><span id="lessonProgress" class="lesson-progress" role="status">Inducción · Preparando video</span><div id="lessonVolumeControls" class="lesson-volume" hidden><button id="lessonMute" class="secondary" type="button" aria-label="Silenciar video" title="Silenciar video" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path id="lessonSoundWaves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button><label id="lessonVolumeLabel" class="lesson-volume-slider"><span class="volume-caption">Volumen</span><input id="lessonVolume" type="range" min="0" max="100" step="1" value="100" aria-label="Volumen del video"><span id="lessonVolumeValue">100%</span></label><small id="lessonHardwareVolume" hidden>Volumen: botones o Centro de control</small></div></div><div id="lessonCallSlot" class="lesson-call-slot"><div class="call-controls"><div class="call-side" id="startSlot" hidden><button id="start" type="button" aria-label="Iniciar avatar" title="Iniciar avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 9 6-4v14l-6-4"/></svg></button><span>Iniciar</span></div><div class="call-center"><button id="mic" class="connection" type="button" aria-label="Mantén presionado para hablar; suelta para enviar" aria-describedby="micHint" aria-pressed="false" title="Mantén presionado para hablar" data-state="idle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><span id="micHint" class="ptt-hint">Mantén presionado</span></div><div class="call-side" id="stopSlot" hidden><button id="stop" type="button" disabled aria-label="Colgar" title="Colgar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c0-2 4-5 9-5s9 3 9 5v3h-5v-4H8v4H3z"/></svg></button><span>Colgar</span></div></div></div><button id="lessonReturn" type="button" class="secondary" hidden>Volver al video</button><div class="statusgroup" aria-live="polite"><p id="status">Preparado para iniciar.</p><p id="videoStatus" class="small statusline">Video inactivo.</p><button id="audio" class="secondary audio-fallback" hidden disabled aria-label="Activar sonido o reproducir">Activar sonido / reproducir</button></div><div class="voice-feedback"><p id="micStatus" class="small statusline" role="status">Mantén presionado para hablar.</p><small style="font-size:10px;color:#747b83">Aula V0.6.4 · Realtime Mini + Avatar</small><button id="cancelVoice" class="secondary" hidden>Cancelar voz</button><button id="micPermissionRetry" class="secondary" type="button" hidden>Habilitar micrófono</button></div></div>
 <div class="chat-side"><h2>Conversación</h2><p id="iaStatus" class="small statusline" aria-live="polite">Mantén presionado el micrófono para consultar al instructor.</p>
 <label class="question-label" for="question">Tu pregunta</label><div class="question-row"><textarea id="question" maxlength="500" placeholder="Escribe tu pregunta..."></textarea><button id="ask" type="button" disabled aria-label="Enviar pregunta" title="Enviar pregunta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg></button></div><div id="answers" class="history" role="log" aria-label="Historial de conversación" tabindex="0" aria-live="polite"></div>
 
@@ -248,6 +252,13 @@ const video=$('video');
 let session=null, busy=false, connected=false, ready=false, closing=false;
 let sdkPromise;
 const LESSON_VIDEO=(function(v){try{const u=new URL(v);if(u.hostname==='youtu.be')return u.pathname.slice(1).split('/')[0];if(/(?:^|\.)youtube(?:-nocookie)?\.com$/.test(u.hostname)){return u.searchParams.get('v')||(u.pathname.match(/\/(?:embed|shorts|live)\/([^/]+)/)||[])[1]||'';}}catch(_){}return '';})(tema.videoUrl);
+// Respaldo local del saldo por sesión y tema, incluso al recargar o volver al aula.
+const RT_BUDGET_KEY='unieco.voice.used.v1:'+UNE.session().token+':'+temaId,RT_LIMIT_MS=RT_MAX*1000;
+function rtReadUsed(){try{return Math.max(0,Math.min(RT_LIMIT_MS,Number(sessionStorage.getItem(RT_BUDGET_KEY))||0));}catch(_){return 0;}}
+let rtUsedMs=rtReadUsed();
+function rtSaveUsed(ms){rtUsedMs=Math.max(rtUsedMs,Math.min(RT_LIMIT_MS,Math.max(0,ms)));try{sessionStorage.setItem(RT_BUDGET_KEY,String(rtUsedMs));}catch(_){}}
+function rtRemaining(x=rt){return Math.max(0,Math.min(RT_LIMIT_MS-rtUsedMs,x?.deadline?x.deadline-Date.now():RT_LIMIT_MS));}
+function rtBudgetRender(x=rt){const remain=Math.ceil(rtRemaining(x)/1000),formatted=String(Math.floor(remain/60)).padStart(2,'0')+':'+String(remain%60).padStart(2,'0');$('rtBudget').textContent='Instructor · '+formatted+' disponibles';$('rtBudget').dataset.empty=String(remain===0);$('rtClock').textContent=formatted;return remain;}
 let lessonDialoguePrompt=false;
 let lessonMode=true,lessonView=true,lessonEnded=UE.load().completedVideo,lessonHasPlayed=false,lessonReady=false,lessonPlaying=false,lessonPausedAt=0,lessonReturnPending=false,lessonReturnTimer=null,lessonConnection=null,lessonPlayer=null,lessonTick=null,lessonLoadStarted=false,lessonBlocked=false,lessonError='';
 function cancelLessonReturn(){lessonReturnPending=false;clearTimeout(lessonReturnTimer);lessonReturnTimer=null;}
@@ -265,8 +276,8 @@ function showLessonView(){
   if(lessonMode){if(controls.parentNode!==$('lessonCallSlot'))$('lessonCallSlot').append(controls);}else if(controls.parentNode!==frame)frame.append(controls);
   $('startSlot').hidden=lessonMode;$('stopSlot').hidden=lessonMode;frame.classList.toggle('lesson-frame',lessonMode);
   const show=lessonMode&&lessonView;frame.classList.toggle('lesson-view',show);video.hidden=show||!!rt;
-  const player=$('lessonPlayer');if(player)player.hidden=(!show&&!rt)||(lessonEnded&&!(rt&&lessonReady));
-  $('lessonFinish').hidden=!finishMenuAvailable();$('lessonDialogue').hidden=!(lessonMode&&lessonView&&lessonEnded&&lessonDialoguePrompt);$('lessonTalk').disabled=finishMenuBusy();$('lessonEvaluate').disabled=finishMenuBusy();$('lessonReplay').disabled=finishMenuBusy()||(!lessonReady&&lessonLoadStarted);
+  const player=$('lessonPlayer');if(player)player.hidden=(!show&&!rt)||lessonEnded;
+  $('lessonFinish').hidden=!finishMenuAvailable();$('lessonDialogue').hidden=!(lessonMode&&lessonView&&lessonEnded&&lessonDialoguePrompt);$('lessonTalk').disabled=finishMenuBusy()||rtRemaining()<=0;$('lessonEvaluate').disabled=finishMenuBusy();$('lessonReplay').disabled=finishMenuBusy()||(!lessonReady&&lessonLoadStarted);
   $('lessonControls').hidden=!lessonMode;renderLessonVolume();$('lessonReturn').hidden=!lessonMode||(lessonView&&!lessonDialoguePrompt);$('lessonReturn').textContent=lessonEnded?'Volver al menú de cierre':'Volver al video';
   $('lessonReturn').disabled=busy||aiBusy||!!rec||closing||!!speakingJob;
   $('lessonMode').disabled=busy||aiBusy||!!rec||!!session||closing;
@@ -310,7 +321,7 @@ function scheduleLessonReturn(){if(!lessonMode||lessonView||lessonEnded)return;c
 function returnToLesson(){if(!lessonMode||lessonView||rec||busy||aiBusy||closing||speakingJob)return;cancelLessonReturn();clearSpeech();lessonView=true;video.muted=true;video.pause();const active=session;if(active)void closeVideo(active,'Consulta finalizada.');showLessonView();if(lessonReady&&!lessonEnded&&lessonHasPlayed){if(Math.abs(lessonTime()-lessonPausedAt)>1.5)lessonPlayer.seekTo(lessonPausedAt,true);lessonPlayer.playVideo();}if(lessonEnded)status('Clase de Inducción finalizada.');else if(!active)status('Clase de Inducción.');micStatus('Mantén presionado el micrófono para preguntar.');showLessonProgress();}
 function finishMenuAvailable(){return !rt&&lessonMode&&lessonView&&lessonEnded&&!lessonDialoguePrompt;}
 function finishMenuBusy(){return !!rt||busy||aiBusy||!!rec||closing||!!speakingJob||!!session||!!lessonConnection;}
-$('lessonTalk').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy())return;if(!rtModeKnown){micStatus(rtProbeError||'Preparando conexión con el instructor…');if(!rtProbeTask)void rtCheckHealth();return;}if(rtMode){lessonDialoguePrompt=true;prepareAudioFromGesture();status('Mantén presionado el micrófono para preguntar.');update();showLessonProgress();return;}prepareAudioFromGesture();lessonDialoguePrompt=true;if(LOCAL_TEST&&!micPrepared())void prepareMicPermission(true);status('Mantén presionado el micrófono para preguntar.');update();showLessonProgress();};
+$('lessonTalk').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy())return;if(!rtModeKnown){micStatus(rtProbeError||'Preparando conexión con el instructor…');if(!rtProbeTask)void rtCheckHealth();return;}if(rtMode){if(rtRemaining()<=0)return;prepareAudioFromGesture();rtStart(false);return;}prepareAudioFromGesture();lessonDialoguePrompt=true;if(LOCAL_TEST&&!micPrepared())void prepareMicPermission(true);status('Mantén presionado el micrófono para preguntar.');update();showLessonProgress();};
 $('lessonEvaluate').querySelector('small').textContent=tema.evaluacion&&!tema.yaRespondio&&tema.preguntas?.length?'Pon a prueba tus conocimientos.':'Regresa al listado de temas.';
 $('lessonEvaluate').childNodes.forEach(n=>{if(n.nodeType===3&&n.textContent.includes('Realizar evaluación'))n.textContent=tema.evaluacion&&!tema.yaRespondio&&tema.preguntas?.length?'Realizar evaluación':'Terminar tema';});
 $('lessonEvaluate').onclick=async()=>{if(!finishMenuAvailable()||finishMenuBusy())return;
@@ -693,21 +704,21 @@ $('stop').onclick=()=>{if(lessonMode&&!lessonView){returnToLesson();return;}if(s
 
 function rtRender(){
  const x=rt,q=x?.q,overlay=$('voiceOverlay'),listening=!!(q&&q.held&&q.capturing);
- const processing=!!q&&!q.held;
- $('mic').disabled=!!(busy||aiBusy||rec||closing||session||!navigator.mediaDevices?.getUserMedia||!window.WebSocket||(!x&&micPermission==='checking')||processing);
+ const processing=!!q&&!q.held,remaining=rtBudgetRender(x);
+ $('mic').disabled=!!(!remaining||busy||aiBusy||rec||closing||session||!navigator.mediaDevices?.getUserMedia||!window.WebSocket||(!x&&micPermission==='checking')||processing);
  $('mic').dataset.state=listening?'listening':processing?'processing':q&&q.held?'starting':'idle';
  $('mic').setAttribute('aria-pressed',String(!!q?.held));
- $('micHint').textContent=listening?'Suelta para enviar':q?.held?'Preparando micrófono…':processing?(x.turn==='answer'?'Respondiendo…':'Procesando…'):'Mantén presionado';
+ $('micHint').textContent=listening?'Suelta para enviar':q?.held?'Preparando micrófono…':processing?(x.turn==='answer'?'Respondiendo…':'Procesando…'):remaining?'Mantén presionado':'Tiempo de consulta agotado';
  $('mic').setAttribute('aria-label',listening?'Suelta para enviar tu pregunta':'Mantén presionado para hablar');
  $('mic').title=$('mic').getAttribute('aria-label');
  $('micPermissionRetry').hidden=!!x||micPermission!=='unavailable'||!navigator.mediaDevices?.getUserMedia;
  $('micPermissionRetry').disabled=!!x||busy||aiBusy;
  overlay.hidden=!x;overlay.dataset.realtime=String(!!x);$('rtClock').hidden=!x;
- const visible=!!x?.avatarVideoTrack&&!x?.avatarFallback&&!x?.ended;overlay.dataset.avatar=String(visible);$('miniAvatarBubble').hidden=!visible;
+ const visible=!!x?.avatarVideoTrack&&!x?.avatarFallback&&!x?.ended;overlay.dataset.avatar=String(visible);$('miniAvatarBubble').dataset.full=String(!!x&&lessonEnded);$('miniAvatarBubble').hidden=!visible;
  if(x){
   overlay.dataset.state=listening?'listening':'starting';
   $('voiceOverlayTitle').textContent=listening?'Escuchando…':q?.held?'Preparando micrófono…':x.turn==='answer'?'Instructor respondiendo…':processing?(x.ready?'Procesando tu pregunta…':'Pregunta guardada. Conectando…'):x.returnTimer?'Consulta finalizada':'Instructor preparado';
-  $('voiceOverlayHint').textContent=listening?'Habla ahora · Suelta para enviar':q?.held?'Mantén presionado':processing?'Espera a que concluya la intervención':x.returnTimer?'Continuando la clase… · Presiona para otra pregunta':'Mantén presionado para preguntar';
+  $('voiceOverlayHint').textContent=listening?'Habla ahora · Suelta para enviar':q?.held?'Mantén presionado':processing?'Espera a que concluya la intervención':x.returnTimer?'Presiona en 2 s para otra pregunta':'Mantén presionado para preguntar';
   $('lessonReturn').hidden=false;$('lessonReturn').disabled=false;
   $('question').disabled=true;$('ask').disabled=true;$('readAnswer').disabled=true;$('newConversation').disabled=true;
   $('lessonMode').disabled=true;
@@ -767,8 +778,8 @@ function miniCancelReturn(x){if(x?.returnTimer!=null){clearTimeout(x.returnTimer
 function miniScheduleReturn(x){
  if(rt!==x||x.ended||x.q||x.sources.size)return;
  miniCancelReturn(x);
- x.returnTimer=setTimeout(()=>{x.returnTimer=null;if(rt===x&&!x.ended&&!x.q&&!x.sources.size)rtFinish(x,lessonEnded?'Consulta finalizada. Elige cómo continuar.':'Consulta finalizada. Continuando la clase.');},1000);
- micStatus('Mantén presionado para otra pregunta o continúa la clase.');update();
+ x.returnTimer=setTimeout(()=>{x.returnTimer=null;if(rt===x&&!x.ended&&!x.q&&!x.sources.size)rtFinish(x,lessonEnded?'Consulta finalizada. Elige cómo continuar.':'Consulta finalizada. Continuando la clase.');},2000);
+ micStatus('Mantén presionado en los próximos 2 segundos para otra pregunta.');update();
 }
 function miniFlush(x){
  const q=x.q;if(x.ended||!q||!x.ready)return;
@@ -974,11 +985,11 @@ async function miniAvatarConnect(x,m){
 function miniPlaybackDone(x){
  if(rt!==x||x.ended||!x.modelDone||x.sources.size)return;
  x.modelDone=false;x.nextAt=0;miniReady(x,x.doneStatus==='completed'?'Mantén presionado para preguntar de nuevo.':'La respuesta no concluyó correctamente. Puedes preguntar de nuevo.');
- if(x.doneStatus==='completed')miniScheduleReturn(x);
+ miniScheduleReturn(x);
 }
 function rtDiag(x,extra=''){
- const remaining=x.deadline?Math.max(0,Math.min(RT_MAX,Math.ceil((x.deadline-Date.now())/1000))):RT_MAX;
- $('rtClock').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+ if(x.deadline)rtSaveUsed(RT_LIMIT_MS-Math.max(0,x.deadline-Date.now()));
+ const remaining=rtBudgetRender(x);
  $('clockNote').textContent='Realtime Mini · '+(RT_MAX-remaining)+' s · '+x.responses+' respuestas · USD $'+(x.cost||0).toFixed(4)+' (tokens reportados, sin transcripción adicional)'+' · Avatar: '+(x.avatarStage||'pendiente')+(x.avatarFallback?' (solo voz)':'')+(x.avatarDetail?' · '+x.avatarDetail:'')+(extra?' · '+extra:'');
 }
 async function rtPost(route,token,body,keepalive=false){
@@ -1002,7 +1013,7 @@ function rtGetGrant(force=false){
 
 
 function rtFinish(x,message,resume=true,leaving=false){
- if(!x||x.ended)return;x.ended=true;miniCancelReturn(x);miniCloseAvatar(x);clearInterval(x.tick);clearTimeout(x.timeout);clearTimeout(x.connectTimeout);
+ if(!x||x.ended)return;if(x.deadline)rtSaveUsed(RT_LIMIT_MS-Math.max(0,x.deadline-Date.now()));x.ended=true;miniCancelReturn(x);miniCloseAvatar(x);clearInterval(x.tick);clearTimeout(x.timeout);clearTimeout(x.connectTimeout);
  rtHeldPointer=null;rtHeldKey=null;if(x.q){x.q.held=false;miniStopCapture(x,x.q);x.q.chunks=[];}
  rtStopMeter(x);
  // La sesión remota termina; el micrófono compartido y su grafo permanecen preparados.
@@ -1017,15 +1028,16 @@ function rtFinish(x,message,resume=true,leaving=false){
   }
  }
 }
-function rtStart(){
+function rtStart(askImmediately=true){
  if(rt||busy||aiBusy||rec||closing||session)return;
+ if(rtRemaining()<=0){micStatus('Se agotaron los 5 minutos de consulta de esta clase.');update();return;}
  if(!navigator.mediaDevices?.getUserMedia||!window.WebSocket){micStatus('Este navegador no admite el instructor virtual.');return;}
  const x={ready:false,q:null,ended:false,wasPlaying:lessonReady&&!lessonEnded&&(lessonPlaying||lessonHasPlayed),pausedAt:lessonTime(),captions:{},sources:new Set(),turn:'ready',modelDone:false,deadline:0,nextAt:0,responses:0,cost:0,returnTimer:null,avatarRoom:null,avatarMediaReady:false,avatarFallback:false,avatarTimer:null,avatarVideoTrack:null,avatarAudioTrack:null,avatarStage:'not-requested',avatarDetail:''};
  rt=x;cancelLessonReturn();if(lessonReady)lessonPlayer.pauseVideo();lessonPlaying=false;lessonView=false;lessonDialoguePrompt=false;
  try{window.speechSynthesis?.cancel();}catch(_){}
  status('Consulta al instructor · Realtime Mini');iaStatus('Mantén presionado para hablar y suelta para enviar.');rtDiag(x);
  // Captura primero, independiente de la autorización o conexión remota.
- miniNewTurn(x);void miniConnect(x);
+ if(askImmediately)miniNewTurn(x);else{miniPrepareAvatarElements();prepareAudioFromGesture();update();}void miniConnect(x);
 }
 async function miniConnect(x){
  x.connectTimeout=setTimeout(()=>{if(rt===x&&!x.ready)rtFinish(x,'No se pudo conectar con el instructor. Intenta nuevamente.');},120000);
@@ -1044,9 +1056,12 @@ async function miniConnect(x){
     if(m.type==='ready'){
      if(x.ready)return;
      if(m.model!=='gpt-realtime-2.1-mini'||m.maxSeconds!==RT_MAX)throw Error('Motor de conversación incorrecto.');
-     x.ready=true;clearTimeout(x.connectTimeout);x.deadline=Date.now()+RT_MAX*1000;
-     x.timeout=setTimeout(()=>rtFinish(x,'Se cumplieron los cinco minutos. Puedes iniciar otra consulta.'),RT_MAX*1000);
-     x.tick=setInterval(()=>{if(rt===x){rtDiag(x);if(Date.now()>=x.deadline)rtFinish(x,'Se cumplieron los cinco minutos.');}},500);
+     const serverRemaining=Number.isFinite(m.remainingMs)?Math.max(0,Math.min(RT_LIMIT_MS,m.remainingMs)):RT_LIMIT_MS;
+     const remainingMs=Math.min(rtRemaining(x),serverRemaining);rtSaveUsed(RT_LIMIT_MS-remainingMs);
+     if(remainingMs<=0){rtFinish(x,'Se agotaron los 5 minutos de consulta de esta clase.');return;}
+     x.ready=true;clearTimeout(x.connectTimeout);x.deadline=Date.now()+remainingMs;
+     x.timeout=setTimeout(()=>{rtSaveUsed(RT_LIMIT_MS);rtFinish(x,'Se agotaron los 5 minutos de consulta de esta clase.');},remainingMs);
+     x.tick=setInterval(()=>{if(rt===x){rtDiag(x);if(rtRemaining(x)<=0)rtFinish(x,'Se agotaron los 5 minutos de consulta de esta clase.');}},500);
      miniFlush(x);if(!x.q)miniReady(x);update();
     }else if(m.type==='avatar_media'){void miniAvatarConnect(x,m);}
     else if(m.type==='avatar_stage'){if(typeof m.stage==='string'&&/^[a-z0-9-]{1,70}$/.test(m.stage)){x.avatarStage=m.stage;rtDiag(x);}}
@@ -1057,7 +1072,7 @@ async function miniConnect(x){
     else if(m.type==='done'){x.responses++;x.cost=Number(m.cost)||0;x.modelDone=true;x.doneStatus=m.status;rtDiag(x);miniPlaybackDone(x);}
     else if(m.type==='short'||m.type==='cancelled')miniReady(x,m.type==='short'?'Pregunta demasiado breve. Mantén presionado para hablar.':'Pregunta cancelada.');
     else if(m.type==='notice')iaStatus(m.message||'No se pudo transcribir.');
-    else if(m.type==='expired')rtFinish(x,'Se cumplieron los cinco minutos. Puedes iniciar otra consulta.');
+    else if(m.type==='expired'){rtSaveUsed(RT_LIMIT_MS);rtFinish(x,'Se agotaron los 5 minutos de consulta de esta clase.');}
     else if(m.type==='error'){rtGrant=null;rtFinish(x,m.message||'El instructor no está disponible.');}
    }catch(e){rtFinish(x,e.message||'No se pudo procesar la respuesta.');}
   };
