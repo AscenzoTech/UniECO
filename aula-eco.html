@@ -140,6 +140,29 @@ const rtHealthPromise=fetch(RT_BASE+'/health',{mode:'cors',credentials:'omit',ca
 const temaId=new URLSearchParams(location.search).get('tema');
 if(new URL(location.href).searchParams.has('motor')){const u=new URL(location.href);u.searchParams.delete('motor');history.replaceState(history.state,'',u.href);}
 if(!/^IND-\d{2}$/.test(String(temaId||'')))throw Error('Tema no válido');
+// Solicitar acceso local inmediatamente, antes de esperar los datos del curso.
+const MIC_CONSTRAINTS={audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}};
+function beginEarlyMicrophone(media,doc,win){
+ let stream=null,claimed=false,closed=false;
+ const stop=()=>{closed=true;if(stream&&!claimed){stream.getTracks().forEach(t=>t.stop());stream=null;}};
+ const onHidden=()=>{if(doc.hidden)stop();};
+ win.addEventListener('pagehide',stop,{once:true});
+ doc.addEventListener('visibilitychange',onHidden);
+ let promise;
+ try{
+  if(!media?.getUserMedia||doc.hidden)throw Error('Micrófono no disponible');
+  promise=Promise.resolve(media.getUserMedia(MIC_CONSTRAINTS)).then(value=>{
+   if(closed||doc.hidden){value.getTracks().forEach(t=>t.stop());return null;}
+   stream=value;stream.getAudioTracks().forEach(t=>{t.enabled=false;});return stream;
+  }).catch(()=>null);
+ }catch(_){promise=Promise.resolve(null);}
+ function cleanup(){win.removeEventListener('pagehide',stop);doc.removeEventListener('visibilitychange',onHidden);}
+ return {async take(){const value=await promise;if(closed||claimed||!value){cleanup();return null;}claimed=true;stream=null;cleanup();return value;},cancel(){stop();cleanup();}};
+}
+let earlyMic=beginEarlyMicrophone(navigator.mediaDevices,document,window);
+const earlyStatus=document.getElementById('micStatus');
+if(earlyStatus)earlyStatus.textContent='Solicitando permiso para el micrófono…';
+
 let tema,progresoInicial={};
 try{
  const [detalle,datos]=await Promise.all([UNE.request('tema',{idTema:temaId}),UNE.request('portal')]);
@@ -148,10 +171,12 @@ try{
  tema=detalle;
  progresoInicial=datos.progreso||{};
 }catch(e){
+ earlyMic?.cancel();earlyMic=null;
  document.querySelector('main').textContent='No fue posible abrir el aula: '+e.message;
  throw e;
 }
 if(tema.modalidad==='Presencial'){
+ earlyMic?.cancel();earlyMic=null;
  const destino=tema.evaluacion&&!tema.yaRespondio?'./evaluacion-eco.html?tema='+encodeURIComponent(temaId):'./induccion.html';
  location.replace(destino);
  // No arrancar reproductor, avatar ni grabación para una inscripción presencial.
@@ -261,11 +286,10 @@ let rec=null, voiceTimer=null, voiceEndTimer=null, heldPointer=null, heldKey=nul
 let micPermission='unknown',micPermissionTask=null,preparedMic=null,micEpoch=0,micPageActive=true;
 let micPermissionTimer=null, gestureAudioContext=null, preparedRecorder=null;
 const KEEP_MIC_LIVE=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const MIC_CONSTRAINTS={audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}};
 function canRecord(){return typeof MediaRecorder!=='undefined'&&!!navigator.mediaDevices?.getUserMedia;}
 function micPrepared(){return !!preparedMic&&preparedMic.getAudioTracks().some(t=>t.readyState==='live');}
 function useOpenAI(){return (LOCAL_TEST||sttAvailable)&&canRecord()&&micPermission==='granted'&&micPrepared()&&(LOCAL_TEST||aiAllowed()||lessonMode);}
-function releasePreparedMic(){micEpoch++;clearTimeout(micPermissionTimer);micPermissionTimer=null;micPermissionTask=null;const stream=preparedMic;preparedMic=null;preparedRecorder=null;micPermission='unknown';if(stream)stream.getTracks().forEach(t=>t.stop());}
+function releasePreparedMic(){earlyMic?.cancel();earlyMic=null;micEpoch++;clearTimeout(micPermissionTimer);micPermissionTimer=null;micPermissionTask=null;const stream=preparedMic;preparedMic=null;preparedRecorder=null;micPermission='unknown';if(stream)stream.getTracks().forEach(t=>t.stop());}
 function mutePreparedMic(){if(preparedMic&&!KEEP_MIC_LIVE)preparedMic.getAudioTracks().forEach(t=>{t.enabled=false;});}
 // La autorización de captura y la reproducción de audio son independientes.
 function prepareAudioFromGesture(){
@@ -306,26 +330,28 @@ function warmVoiceRecorder(stream){
 function prepareMicPermission(manual=false){
   if(micPrepared()&&micPermission==='granted')return Promise.resolve(true);
   if(micPermissionTask)return micPermissionTask;
-  if(rec||!(rtMode?!!navigator.mediaDevices?.getUserMedia:canRecord())||document.hidden||!micPageActive)return Promise.resolve(false);
+  if(rec||!navigator.mediaDevices?.getUserMedia||document.hidden||!micPageActive)return Promise.resolve(false);
   if(preparedMic)releasePreparedMic();
   const epoch=++micEpoch;
+  const initial=earlyMic;earlyMic=null;
   micPermission='checking';micStatus('Preparando micrófono para las preguntas.');update();
   // getUserMedia puede quedar pendiente sin resolver. Un permiso tardío no se reutiliza.
-  micPermissionTimer=setTimeout(()=>{
+  micPermissionTimer=initial?null:setTimeout(()=>{
     if(epoch!==micEpoch)return;
-    micEpoch++;micPermissionTimer=null;micPermissionTask=null;micPermission='unavailable';
+    initial?.cancel();micEpoch++;micPermissionTimer=null;micPermissionTask=null;micPermission='unavailable';
     micStatus('Autoriza el micrófono con el botón Habilitar micrófono.');update();
   },manual?20000:30000);
   micPermissionTask=(async()=>{
     let stream;
     try{
-      stream=await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
+      stream=initial?await initial.take():await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
+      if(!stream)throw Error('Permiso no concedido');
       if(epoch!==micEpoch||document.hidden||!micPageActive){stream.getTracks().forEach(t=>t.stop());return false;}
       const tracks=stream.getAudioTracks();if(!tracks.some(t=>t.readyState==='live'))throw Error('Micrófono no disponible.');
       tracks.forEach(t=>{t.enabled=!rtMode&&KEEP_MIC_LIVE;t.addEventListener('ended',()=>{if(preparedMic!==stream)return;if(rt)void rtFinish(rt,'Micrófono desconectado. Habilítalo de nuevo.');if(rec)cancelVoice('Micrófono desconectado. Habilítalo de nuevo.');releasePreparedMic();micPermission='unavailable';micStatus('Micrófono desconectado. Habilítalo de nuevo.');update();});});
       clearTimeout(micPermissionTimer);micPermissionTimer=null;
       preparedMic=stream;micStatus('Inicializando captura de audio…');
-      const warmed=rtMode?null:await warmVoiceRecorder(stream);
+      const warmed=rtMode||!canRecord()?null:await warmVoiceRecorder(stream);
       if(epoch!==micEpoch||document.hidden||!micPageActive||preparedMic!==stream||!micPrepared()){stream.getTracks().forEach(t=>t.stop());return false;}
       preparedRecorder=warmed;if(rtMode)stream.getAudioTracks().forEach(t=>{t.enabled=false;});micPermission='granted';return true;
     }catch(_){if(stream&&preparedMic!==stream)stream.getTracks().forEach(t=>t.stop());if(epoch===micEpoch)micPermission='unavailable';return false;}
@@ -737,8 +763,8 @@ function rtSetup(){
  });
 }
 
-window.addEventListener('pagehide',()=>{if(rt)void rtFinish(rt,'Conversación finalizada.',false,true);rtGrant=null;localResume=false;if(lessonReady&&!UE.load().completedVideo){const d=Number(lessonPlayer.getDuration())||0;if(d)UE.save({seconds:lessonTime(),duration:d});}cancelLessonReturn();clearInterval(lessonTick);if(lessonReady)lessonPlayer.pauseVideo();clearSpeech();stopClock();clearMediaWatch();aiAccess='';micPageActive=false;if(rec)cancelVoice();releasePreparedMic();if(gestureAudioContext){try{void gestureAudioContext.close().catch(()=>{});}catch(_){}gestureAudioContext=null;}if(session){try{session.stop().catch(()=>{});}catch(_){}}});if(lessonEnded){status('Clase finalizada. Elige cómo continuar.');}update();if(!lessonEnded&&LESSON_VIDEO)loadLesson();else showLessonProgress();if(!LOCAL_TEST){void prepareMicPermission();void request(endpoint()).then(d=>{if(!busy)configureSTT(d);}).catch(()=>micStatus('No se pudo comprobar el servidor.'));}else{micStatus('Pulsa Habilitar micrófono.');iaStatus('Instructor de '+tema.titulo+' disponible por voz y texto. Avatar animado pendiente de autorización.');}
+window.addEventListener('pagehide',()=>{if(rt)void rtFinish(rt,'Conversación finalizada.',false,true);rtGrant=null;localResume=false;if(lessonReady&&!UE.load().completedVideo){const d=Number(lessonPlayer.getDuration())||0;if(d)UE.save({seconds:lessonTime(),duration:d});}cancelLessonReturn();clearInterval(lessonTick);if(lessonReady)lessonPlayer.pauseVideo();clearSpeech();stopClock();clearMediaWatch();aiAccess='';micPageActive=false;if(rec)cancelVoice();releasePreparedMic();if(gestureAudioContext){try{void gestureAudioContext.close().catch(()=>{});}catch(_){}gestureAudioContext=null;}if(session){try{session.stop().catch(()=>{});}catch(_){}}});if(lessonEnded){status('Clase finalizada. Elige cómo continuar.');}update();if(!lessonEnded&&LESSON_VIDEO)loadLesson();else showLessonProgress();if(!LOCAL_TEST){void request(endpoint()).then(d=>{if(!busy)configureSTT(d);}).catch(()=>micStatus('No se pudo comprobar el servidor.'));}else{iaStatus('Instructor de '+tema.titulo+' disponible por voz y texto.');}
 rtSetup();
-// La autorización local comienza al abrir el aula, antes de cualquier consulta facturable.
+// Incorporar el micrófono solicitado al entrar, sin solicitar otro permiso.
 void prepareMicPermission();
 </script></body></html>
