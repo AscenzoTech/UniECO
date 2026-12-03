@@ -1,0 +1,7 @@
+# UniECO V0.7.8 — Autorización de entrada y liberación física
+
+2026-12-03. Prototipo en validación. Se restaura la solicitud de autorización al entrar al aula, después de validar acceso. La pista de autorización se detiene inmediatamente, sin grafo de captura, envío de muestras ni sesión del avatar. Se solicita captura real solo durante pulsación; se libera pista y grafo al soltar, antes de enviar fin de turno. El modo playback se restablece cuando está soportado. No se conserva pista deshabilitada durante respuesta. Se mantiene estado de autorización separado de pista activa; el navegador decide persistencia, por lo que puede volver a pedir permiso. El botón Habilitar micrófono reintenta autorización sin abrir conversación. Se invalidan solicitudes tardías y se detienen sus pistas. Se conserva el contexto de audio durante conversación, preparación remota existente y diagnósticos V0.7.7, idioma del servidor 0.16.4, voz original 100 %, sin filtros, aula única, retorno 2 s, presupuesto 300 s, progreso y evaluación. Caché v078.
+
+Pruebas: sintaxis JS; simulación autorización inicial, captura, liberación antes de respuesta, permiso tardío y reintento. No se ha medido latencia real ni probado Safari/Chrome ni calidad auditiva; pendiente publicación Pages. La inicialización física por pregunta sigue requiriendo tiempo y el usuario debe esperar Escuchando. No se modifica Render, Apps Script ni datos.
+
+Reversión: restaurar aula-eco.html y sw.js desde 02b14bacd0292c45555886aa455f0ffcb04816b1 y renovar caché.

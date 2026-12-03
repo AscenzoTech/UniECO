@@ -1,5 +1,5 @@
-/* UniECO V0.7.7: solo recursos estáticos, sin caché de datos ni servicios externos. */
-const NAME='unieco-static-v077';
+/* UniECO V0.7.8: solo recursos estáticos, sin caché de datos ni servicios externos. */
+const NAME='unieco-static-v078';
 const STATIC=['./index.html','./induccion.html','./eco-bridge.js','./aula-eco.html','./evaluacion-eco.html','./estilos.css','./pwa.js','./aula-config.js','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./Instructor_Virtual_ECO_logo_transparente.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(NAME).then(c=>c.addAll(STATIC)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('unieco-static-')&&k!==NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
