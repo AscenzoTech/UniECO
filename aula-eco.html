@@ -145,7 +145,7 @@ html.unieco-lesson-mode .media-side>.voice-feedback{order:5;min-height:40px;disp
 <p><a href="./mis-cursos.html" style="color:#415969;font-weight:700">← Mis Cursos ECO</a></p><style>#settings,#tools{display:none!important}</style><section class="panel"><div class="workspace">
 <div class="media-side"><div class="video lesson-frame" id="mediaFrame"><div id="lessonPlayer" hidden></div><div id="lessonLoading" class="lesson-loading" role="status" aria-live="polite"><span class="lesson-loading-spinner" aria-hidden="true"></span><span class="lesson-loading-message">Preparando video de Inducción ECO…</span></div><section id="lessonFinish" class="lesson-finish" aria-labelledby="finishTitle" hidden><div class="finish-content"><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg><h2 id="finishTitle">¡Has finalizado la clase!</h2><p>¿Qué deseas hacer ahora?</p><div class="finish-options"><button id="lessonTalk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1 6-11h4a7 7 0 0 1 7 7Z"/><path d="M8 10h8m-8 4h5"/></svg>Dialogar con tu instructor<small>Resuelve tus dudas.</small></button><button id="lessonEvaluate" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg>Realizar evaluación<small>Pon a prueba tus conocimientos.</small></button></div><button id="lessonReplay" class="finish-replay" type="button">↻ Volver a ver la clase</button></div></section><div id="miniAvatarBubble" hidden><video id="miniAvatarVideo" playsinline autoplay muted aria-label="Instructora virtual ECO"></video></div><audio id="miniAvatarAudio" autoplay playsinline hidden></audio><div id="voiceOverlay" class="voice-overlay" data-state="starting" hidden><div class="voice-wave" id="voiceWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong id="voiceOverlayTitle" role="status" aria-live="polite">Preparando micrófono…</strong><small id="voiceOverlayHint">Mantén presionado</small><span id="rtClock" role="timer" aria-live="off" hidden>05:00</span></div></div>
 
-<div id="lessonControls" class="lesson-controls"><span id="rtBudget" role="status">Instructor · 05:00 disponibles</span><span id="lessonProgress" class="lesson-progress" role="status">Inducción · Preparando video</span><div id="lessonVolumeControls" class="lesson-volume" hidden><button id="lessonMute" class="secondary" type="button" aria-label="Silenciar video" title="Silenciar video" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path id="lessonSoundWaves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button><label id="lessonVolumeLabel" class="lesson-volume-slider"><span class="volume-caption">Volumen</span><input id="lessonVolume" type="range" min="0" max="100" step="1" value="100" aria-label="Volumen del video"><span id="lessonVolumeValue">100%</span></label><small id="lessonHardwareVolume" hidden>Volumen: botones o Centro de control</small></div></div><div id="lessonCallSlot" class="lesson-call-slot"><div class="call-controls"><div class="call-center"><button id="mic" class="connection" type="button" aria-label="Mantén presionado para hablar; suelta para enviar" aria-describedby="micHint" aria-pressed="false" title="Mantén presionado para hablar" data-state="idle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><span id="micHint" class="ptt-hint">Mantén presionado</span></div></div></div><button id="lessonReturn" type="button" class="secondary" hidden>Volver al video</button><div class="statusgroup" aria-live="polite"><p id="status">Preparado para iniciar.</p></div><div class="voice-feedback"><p id="micStatus" class="small statusline" role="status">Mantén presionado para hablar.</p><small style="font-size:10px;color:#747b83">Aula V0.7.1 · Realtime Mini + Avatar</small><button id="micPermissionRetry" class="secondary" type="button" hidden>Habilitar micrófono</button></div></div>
+<div id="lessonControls" class="lesson-controls"><span id="rtBudget" role="status">Instructor · 05:00 disponibles</span><span id="lessonProgress" class="lesson-progress" role="status">Inducción · Preparando video</span><div id="lessonVolumeControls" class="lesson-volume" hidden><button id="lessonMute" class="secondary" type="button" aria-label="Silenciar video" title="Silenciar video" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path id="lessonSoundWaves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button><label id="lessonVolumeLabel" class="lesson-volume-slider"><span class="volume-caption">Volumen</span><input id="lessonVolume" type="range" min="0" max="100" step="1" value="100" aria-label="Volumen del video"><span id="lessonVolumeValue">100%</span></label><small id="lessonHardwareVolume" hidden>Volumen: botones o Centro de control</small></div></div><div id="lessonCallSlot" class="lesson-call-slot"><div class="call-controls"><div class="call-center"><button id="mic" class="connection" type="button" aria-label="Mantén presionado para hablar; suelta para enviar" aria-describedby="micHint" aria-pressed="false" title="Mantén presionado para hablar" data-state="idle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><span id="micHint" class="ptt-hint">Mantén presionado</span></div></div></div><button id="lessonReturn" type="button" class="secondary" hidden>Volver al video</button><div class="statusgroup" aria-live="polite"><p id="status">Preparado para iniciar.</p></div><div class="voice-feedback"><p id="micStatus" class="small statusline" role="status">Mantén presionado para hablar.</p><small style="font-size:10px;color:#747b83">Aula V0.7.3 · Realtime Mini + Avatar</small><button id="micPermissionRetry" class="secondary" type="button" hidden>Habilitar micrófono</button></div></div>
 <div class="chat-side"><h2>Conversación</h2><p id="iaStatus" class="small statusline" aria-live="polite">Mantén presionado el micrófono para consultar al instructor.</p>
 <label class="question-label" for="question">Tu pregunta</label><div class="question-row"><textarea id="question" maxlength="500" placeholder="Escribe tu pregunta..."></textarea><button id="ask" type="button" disabled aria-label="Enviar pregunta" title="Enviar pregunta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg></button></div><div id="answers" class="history" role="log" aria-label="Historial de conversación" tabindex="0" aria-live="polite"></div>
 
@@ -162,34 +162,14 @@ const rtHealthPromise=readRtHealth().catch(()=>null);
 const temaId=new URLSearchParams(location.search).get('tema');
 if(new URL(location.href).searchParams.has('motor')){const u=new URL(location.href);u.searchParams.delete('motor');history.replaceState(history.state,'',u.href);}
 if(!/^IND-\d{2}$/.test(String(temaId||'')))throw Error('Tema no válido');
-// Solicitar acceso local inmediatamente, antes de esperar los datos del curso.
+// V0.7.3: no abrir el micrófono durante la reproducción multimedia.
 const MIC_CONSTRAINTS={audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}};
 // Mantener separados la plataforma de audio y el ciclo de vida del micrófono.
 const IOS_CLASS_AUDIO=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const RELEASE_IDLE_MIC=IOS_CLASS_AUDIO; // Solo comportamiento del grabador anterior y controles de volumen.
+const RELEASE_IDLE_MIC=IOS_CLASS_AUDIO; // Controles de volumen nativos de iOS/iPadOS.
 const MINI_KEEP_MIC=true;
 function classAudioMode(type){try{if(navigator.audioSession)navigator.audioSession.type=type;}catch(_){}}
-function beginEarlyMicrophone(media,doc,win){
- let stream=null,claimed=false,closed=false;
- const stop=()=>{closed=true;if(stream&&!claimed){stream.getTracks().forEach(t=>t.stop());stream=null;}};
- const onHidden=()=>{if(doc.hidden)stop();};
- win.addEventListener('pagehide',stop,{once:true});
- doc.addEventListener('visibilitychange',onHidden);
- let promise;
- try{
-  if(!media?.getUserMedia||doc.hidden)throw Error('Micrófono no disponible');
-  promise=Promise.resolve(media.getUserMedia(MIC_CONSTRAINTS)).then(value=>{
-   if(closed||doc.hidden){value.getTracks().forEach(t=>t.stop());return null;}
-   stream=value;stream.getAudioTracks().forEach(t=>{t.enabled=false;});return stream;
-  }).catch(()=>null);
- }catch(_){promise=Promise.resolve(null);}
- function cleanup(){win.removeEventListener('pagehide',stop);doc.removeEventListener('visibilitychange',onHidden);}
- return {async take(){const value=await promise;if(closed||claimed||!value){cleanup();return null;}claimed=true;stream=null;cleanup();return value;},cancel(){stop();cleanup();}};
-}
-if(IOS_CLASS_AUDIO)classAudioMode('play-and-record');
-let earlyMic=beginEarlyMicrophone(navigator.mediaDevices,document,window);
-const earlyStatus=document.getElementById('micStatus');
-if(earlyStatus)earlyStatus.textContent='Solicitando permiso para el micrófono…';
+if(IOS_CLASS_AUDIO)classAudioMode('playback');
 
 let tema,progresoInicial={};
 try{
@@ -199,12 +179,10 @@ try{
  tema=detalle;
  progresoInicial=datos.progreso||{};
 }catch(e){
- earlyMic?.cancel();earlyMic=null;
  document.querySelector('main').textContent='No fue posible abrir el aula: '+e.message;
  throw e;
 }
 if(tema.modalidad==='Presencial'){
- earlyMic?.cancel();earlyMic=null;
  const destino=tema.evaluacion&&!tema.yaRespondio?'./evaluacion-eco.html?tema='+encodeURIComponent(temaId):'./induccion.html';
  location.replace(destino);
  // No arrancar reproductor, avatar ni grabación para una inscripción presencial.
@@ -317,7 +295,7 @@ function micStatus(t){setTextIfChanged($('micStatus'),t);}
 let micPermission='unknown',micPermissionTask=null,preparedMic=null,micEpoch=0,micPageActive=true;
 let micPermissionTimer=null,gestureAudioContext=null,miniGraph=null;
 function micPrepared(){return !!preparedMic&&preparedMic.getAudioTracks().some(t=>t.readyState==='live');}
-function releasePreparedMic(){miniCloseGraph();earlyMic?.cancel();earlyMic=null;micEpoch++;clearTimeout(micPermissionTimer);micPermissionTimer=null;micPermissionTask=null;const stream=preparedMic;preparedMic=null;micPermission='unknown';if(stream)stream.getTracks().forEach(t=>t.stop());if(IOS_CLASS_AUDIO)classAudioMode('playback');}
+function releasePreparedMic(){miniCloseGraph();micEpoch++;clearTimeout(micPermissionTimer);micPermissionTimer=null;micPermissionTask=null;const stream=preparedMic;preparedMic=null;if(micPermission!=='unavailable')micPermission='unknown';if(stream)stream.getTracks().forEach(t=>t.stop());if(IOS_CLASS_AUDIO)classAudioMode('playback');}
 function prepareAudioFromGesture(){
  try{
   const AudioAPI=window.AudioContext||window.webkitAudioContext;
@@ -335,24 +313,23 @@ function prepareAudioFromGesture(){
 function prepareMicPermission(manual=false){
   if(micPrepared()&&micPermission==='granted')return Promise.resolve(true);
   if(micPermissionTask)return micPermissionTask;
-  if(!navigator.mediaDevices?.getUserMedia||document.hidden||!micPageActive)return Promise.resolve(false);
+  if(!rt||rt.ended||!navigator.mediaDevices?.getUserMedia||document.hidden||!micPageActive)return Promise.resolve(false);
   if(preparedMic)releasePreparedMic();
   const epoch=++micEpoch;
-  const initial=earlyMic;earlyMic=null;
   micPermission='checking';micStatus('Preparando micrófono para las preguntas.');update();
   // getUserMedia puede quedar pendiente sin resolver. Un permiso tardío no se reutiliza.
-  micPermissionTimer=initial?null:setTimeout(()=>{
+  micPermissionTimer=setTimeout(()=>{
     if(epoch!==micEpoch)return;
-    initial?.cancel();micEpoch++;micPermissionTimer=null;micPermissionTask=null;micPermission='unavailable';
-    micStatus('Autoriza el micrófono con el botón Habilitar micrófono.');update();
+    micEpoch++;micPermissionTimer=null;micPermissionTask=null;micPermission='unavailable';
+    if(rt)rtFinish(rt,'No se pudo habilitar el micrófono. Intenta nuevamente.');else{micStatus('Autoriza el micrófono con el botón Habilitar micrófono.');update();}
   },manual?20000:30000);
   micPermissionTask=(async()=>{
     let stream;
     try{
-      if(IOS_CLASS_AUDIO&&!initial)classAudioMode('play-and-record');
-      stream=initial?await initial.take():await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
+      if(IOS_CLASS_AUDIO)classAudioMode('play-and-record');
+      stream=await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
       if(!stream)throw Error('Permiso no concedido');
-      if(epoch!==micEpoch||document.hidden||!micPageActive){stream.getTracks().forEach(t=>t.stop());return false;}
+      if(epoch!==micEpoch||!rt||rt.ended||document.hidden||!micPageActive){stream.getTracks().forEach(t=>t.stop());return false;}
       const tracks=stream.getAudioTracks();
       if(!tracks.some(t=>t.readyState==='live'))throw Error('Micrófono no disponible.');
       tracks.forEach(t=>{t.enabled=MINI_KEEP_MIC;t.addEventListener('ended',()=>{if(preparedMic!==stream)return;if(rt)void rtFinish(rt,'Micrófono desconectado. Habilítalo de nuevo.');releasePreparedMic();micPermission='unavailable';micStatus('Micrófono desconectado. Habilítalo de nuevo.');update();});});
@@ -367,7 +344,7 @@ function prepareMicPermission(manual=false){
   })();
   return micPermissionTask;
 }
-$('micPermissionRetry').onclick=()=>{prepareAudioFromGesture();void prepareMicPermission(true);};
+$('micPermissionRetry').onclick=()=>{if(!rt)rtStart(false);};
 // Único motor de voz conversacional: Realtime Mini + LiveAvatar LITE.
 const micButton=$('mic');
 let rtHeldPointer=null,rtHeldKey=null;
@@ -384,8 +361,8 @@ micButton.addEventListener('contextmenu',e=>e.preventDefault());
 micButton.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;e.preventDefault();if(e.repeat||micButton.disabled||rtHeldKey!==null||rtHeldPointer!==null)return;rtHeldKey=e.key;rtPress();});
 window.addEventListener('keyup',e=>{if(rtHeldKey===e.key){e.preventDefault();rtHeldKey=null;rtRelease();}});
 window.addEventListener('blur',()=>{if(rt){rtHeldPointer=null;rtHeldKey=null;rtRelease(true);}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rt)rtFinish(rt,'Conversación finalizada al ocultar el aula.',false);releasePreparedMic();update();}else if(!rt)void prepareMicPermission();});
-window.addEventListener('pageshow',e=>{micPageActive=true;if(e.persisted&&!document.hidden&&!rt)void prepareMicPermission();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rt)rtFinish(rt,'Conversación finalizada al ocultar el aula.',false);releasePreparedMic();update();}});
+window.addEventListener('pageshow',()=>{micPageActive=true;if(!rt&&IOS_CLASS_AUDIO)classAudioMode('playback');});
 if(!navigator.mediaDevices?.getUserMedia)micStatus('Este navegador no permite el micrófono. Puedes escribir tu pregunta.');
 
 // Consulta escrita existente: motor documental de UniECO y lectura local opcional.
@@ -469,8 +446,8 @@ function rtStopMeter(x){
  Array.from($('voiceWave').children).forEach(bar=>{bar.style.transform='scaleY(.12)';});
 }
 async function rtAcquireMic(x){
- // El hardware pertenece al aula, no a la sesión con OpenAI.
- // No cambiar enabled ni volver a ejecutar getUserMedia entre preguntas.
+ // El hardware pertenece a la conversación, no a la reproducción del video.
+ // Se reutiliza la pista entre preguntas de la misma sesión.
  const ready=micPrepared()&&micPermission==='granted'||await prepareMicPermission(true);
  if(x.ended||rt!==x)return null;
  if(!ready||!micPrepared())throw Error('Autoriza el acceso al micrófono en tu navegador y vuelve a pulsar.');
@@ -557,8 +534,8 @@ function miniAttachCapture(x,q){
  if(rt!==x||x.ended||x.q!==q||!q.held)return;
  if(!x.stream?.getAudioTracks().some(t=>t.readyState==='live'))throw Error('Micrófono no disponible.');
  miniGetGraph(x.stream);
- // El micrófono ya está vivo desde la autorización inicial.
- // La pulsación abre únicamente la compuerta de muestras.
+ // El micrófono se adquiere al iniciar la conversación.
+ // La pulsación abre la compuerta de muestras.
  if(!x.meter)rtStartMeter(x);
  q.limit=setTimeout(()=>{if(rt===x&&x.q===q&&q.held){rtRelease();rtHeldPointer=null;rtHeldKey=null;}},30000);
 }
@@ -775,12 +752,13 @@ function rtFinish(x,message,resume=true,leaving=false){
  if(!x||x.ended)return;if(x.deadline)rtSaveUsed(RT_LIMIT_MS-Math.max(0,x.deadline-Date.now()),true);x.ended=true;miniCancelReturn(x);miniCloseAvatar(x);clearInterval(x.tick);clearTimeout(x.timeout);clearTimeout(x.connectTimeout);if(x.scrollFrame!=null){cancelAnimationFrame(x.scrollFrame);x.scrollFrame=null;const answers=$('answers');answers.scrollTop=answers.scrollHeight;}
  rtHeldPointer=null;rtHeldKey=null;if(x.q){x.q.held=false;miniStopCapture(x,x.q);x.q.chunks=[];}
  rtStopMeter(x);
- // La sesión remota termina; el micrófono compartido y su grafo permanecen preparados.
+ // La sesión remota termina; liberar la captura física antes de reanudar el video.
  if(x.stream&&x.stream!==preparedMic){if(miniGraph?.stream===x.stream)miniCloseGraph();x.stream.getTracks().forEach(t=>t.stop());}
  for(const src of x.sources){src.onended=null;try{src.stop();src.disconnect();}catch(_){}}x.sources.clear();
  try{x.ws?.close();}catch(_){}
- if(IOS_CLASS_AUDIO&&rt===x&&!micPrepared())classAudioMode('playback');
  if(rt===x){
+  releasePreparedMic();
+  if(gestureAudioContext){const ctx=gestureAudioContext;gestureAudioContext=null;try{void ctx.close().catch(()=>{});}catch(_){}}
   rtDiag(x,'Sesión cerrada');rt=null;lessonView=true;
   if(!leaving){update();showLessonProgress();status(message);iaStatus(message);micStatus(message);
    if(resume&&x.wasPlaying&&lessonReady&&!lessonEnded){try{if(Math.abs(lessonTime()-x.pausedAt)>1.5)lessonPlayer.seekTo(x.pausedAt,true);lessonPlayer.playVideo();}catch(_){}}
@@ -796,7 +774,7 @@ function rtStart(askImmediately=true){
  try{window.speechSynthesis?.cancel();}catch(_){}
  status('Consulta al instructor · Realtime Mini');iaStatus('Mantén presionado para hablar y suelta para enviar.');rtDiag(x);
  // Captura primero, independiente de la autorización o conexión remota.
- if(askImmediately)miniNewTurn(x);else{miniPrepareAvatarElements();prepareAudioFromGesture();update();}void miniConnect(x);
+ if(askImmediately)miniNewTurn(x);else{miniPrepareAvatarElements();prepareAudioFromGesture();update();void prepareMicPermission(true).then(ok=>{if(!ok&&rt===x&&!x.ended&&!x.q)rtFinish(x,'Autoriza el micrófono en el navegador e intenta nuevamente.');});}void miniConnect(x);
 }
 async function miniConnect(x){
  x.connectTimeout=setTimeout(()=>{if(rt===x&&!x.ready)rtFinish(x,'No se pudo conectar con el instructor. Intenta nuevamente.');},120000);
@@ -846,10 +824,7 @@ function rtCheckHealth(initial){
  return rtProbeTask;
 }
 function rtSetup(){
- // Crear el contexto y preparar el grafo con la primera interacción válida, antes de preguntar.
- const warm=()=>{if(document.hidden||rt||aiBusy||reading)return;if(!gestureAudioContext||gestureAudioContext.state!=='running')prepareAudioFromGesture();else miniWarmGraph();};
- document.addEventListener('pointerdown',warm,{capture:true,passive:true});
- document.addEventListener('keydown',warm,{capture:true});
+ // Preparar solo la conexión remota; no abrir audio ni micrófono durante el video.
  void rtCheckHealth(rtHealthPromise);
 }
 
@@ -865,6 +840,5 @@ if(lessonEnded)status('Clase finalizada. Elige cómo continuar.');
 update();if(!lessonEnded&&LESSON_VIDEO)loadLesson();else showLessonProgress();
 iaStatus('Instructor de '+tema.titulo+' disponible por voz y texto.');
 rtSetup();
-// Incorporar el micrófono solicitado al entrar, sin solicitar otro permiso.
-void prepareMicPermission();
+// El micrófono se solicita exclusivamente por acción explícita del alumno.
 </script></body></html>
