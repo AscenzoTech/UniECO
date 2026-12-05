@@ -148,3 +148,11 @@ Migración: rutas relativas y archivos estáticos; API y almacenamiento externos
 - **Sin cambios:** sesión del alumno, progreso y bloqueo de adelantar, API de YouTube, respuesta de instructor, micrófono, exámenes, administración y Google Apps Script. Se mantiene el mismo archivo de aula (no se crea otro).
 - **QA:** se verificaron sintaxis del módulo JS, existencia única del micrófono y sus contenedores, su posición inicial fuera del video, diseño vertical/horizontal, preservación de llamadas de progreso/instructor y versión de PWA v033. **Pendiente** validación visual y funcional real en Safari iPad horizontal/vertical y reproductor YouTube.
 - **Rollback:** restaurar \`aula-eco.html\` a blob \`31a983379a49ae24ea9e537b30725c907f267cc9\` y \`sw.js\` a blob \`4ca7f78373fbafb5cd2e9a622b054e6c1ab86391\`.
+
+
+## V0.7.12 — evaluaciones presenciales sin orden obligatorio (5 diciembre 2026)
+- **Presencial:** `courseSequence()` permite acceder a todos los temas con evaluación desde el inicio, independientemente del estado de los demás. Se conservan la detección de evaluaciones enviadas y la prevención de intentos repetidos.
+- **En línea:** mantiene sin cambios la progresión secuencial y los requisitos de video/evaluación anteriores.
+- Archivos modificados: `eco-bridge.js` y `sw.js` (renueva caché estática a `unieco-static-v0712`). No se modifican Apps Script, la base de datos, el aula audiovisual ni las evaluaciones.
+- Pruebas locales: acceso presencial completo, bloqueo inicial en línea, desbloqueo del siguiente tema, persistencia de completados, acceso directo al examen y mantenimiento del bloqueo de reintentos. **Pendiente prueba de navegador real.**
+- Reversión: restaurar `eco-bridge.js` al blob `ec931cc3114feef5d1a7bf5f075a45c7a9aefe46` y `sw.js` al blob `1285f10e006b9e67d7d56d815cc711f01d354162`.
