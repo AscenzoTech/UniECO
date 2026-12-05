@@ -103,8 +103,10 @@ function courseSequence(portal,progreso={}){
  return visibles.map(t=>{
    const requisito=Boolean(t.evaluacion||(!presencial&&t.video));
    const concluido=t.evaluacion?Boolean(t.resultado):!presencial&&t.video?Boolean(progreso?.[t.id]?.completed):false;
-   const habilitado=puedeEntrar;
-   if(requisito&&!concluido)puedeEntrar=false;
+   // Presencial: los exámenes son independientes y pueden presentarse en cualquier orden.
+   // En línea: conservar los requisitos secuenciales de video y evaluación.
+   const habilitado=presencial||puedeEntrar;
+   if(!presencial&&requisito&&!concluido)puedeEntrar=false;
    return {tema:t,habilitado,concluido,requisito};
  });
 }
