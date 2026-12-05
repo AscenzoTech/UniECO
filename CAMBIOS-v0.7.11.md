@@ -1,0 +1,5 @@
+# UniECO V0.7.11 — Portal general de formación
+
+2026-12-05. Prototipo en validación. Se actualiza exclusivamente el inicio de Universidad ECO con cinco accesos e ilustraciones SVG originales integradas en el HTML: Inducción (activo), Mentori, Certificación, Mis Cursos y Otros Cursos (deshabilitados). Diseño de dos columnas adaptable, última tarjeta a todo el ancho, tonos institucionales y grises para programas pendientes. Se conserva el logotipo oficial existente y el formulario y código de autenticación por nómina sin cambios. No se introducen recursos remotos ni se crean rutas para módulos pendientes. No se modifica aula, audio, instructor, evaluaciones, Apps Script o datos. La versión del aula permanece V0.7.10. Caché v0711.
+
+Verificación: cinco botones, cuatro deshabilitados nativamente, cinco SVG integrados, sintaxis JS y service worker, identidad exacta del script de autenticación. Pendiente validación visual en navegador y despliegue público. Reversión: restaurar index.html y sw.js desde afc102ec357fed62e5c4e761be97cf624305ff8d y renovar caché.
