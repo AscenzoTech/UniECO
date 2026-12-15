@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#415969">
 <title>Inicio · Universidad ECO</title>
 <link rel="stylesheet" href="./estilos.css?v=021">
-<script src="./aula-config.js"></script><script src="./eco-bridge.js"></script>
+<script src="./aula-config.js"></script><script src="./eco-bridge.js"></script><script src="./mentori-bridge.js"></script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
@@ -59,11 +59,11 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
       <small>Integración y formación inicial en la empresa.</small>
       <span class="entry-state">Disponible · Ingresar</span>
     </button>
-    <button class="entry-button" type="button" disabled aria-disabled="true">
+    <button id="openMentori" class="entry-button" type="button">
       <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="19" cy="17" r="7"/><circle cx="44" cy="20" r="6"/><path d="M6 42v-7a13 13 0 0 1 26 0v7M34 43v-6a10 10 0 0 1 20 0v6M17 42l13 8 14-8M30 50v-9"/><path d="M30 12h10m-4-4 4 4-4 4"/></svg></span>
       <strong>Mentori</strong>
       <small>Acompañamiento y formación en el puesto.</small>
-      <span class="entry-state">Próximamente</span>
+      <span class="entry-state">Disponible · Ingresar</span>
     </button>
     <button class="entry-button" type="button" disabled aria-disabled="true">
       <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="11" y="10" width="42" height="32" rx="4"/><path d="M20 20h24M20 27h17"/><circle cx="39" cy="38" r="9" fill="currentColor" fill-opacity=".12"/><path d="m35 38 3 3 6-6M34 46l-2 10 7-4 7 4-2-10"/></svg></span>
@@ -99,9 +99,10 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
 <script>
 "use strict";
 const entry=document.getElementById('entry'),access=document.getElementById('access');
-document.getElementById('openInduction').addEventListener('click',()=>{
- entry.hidden=true;access.hidden=false;document.getElementById('nomina').focus();
-});
+let selectedProgram='induccion';
+function openProgram(program){selectedProgram=program;document.getElementById('accessTitle').textContent=program==='mentori'?'Ingresa a Mentori':'Ingresa a tu curso';entry.hidden=true;access.hidden=false;document.getElementById('nomina').focus();}
+document.getElementById('openInduction').addEventListener('click',()=>openProgram('induccion'));
+document.getElementById('openMentori').addEventListener('click',()=>openProgram('mentori'));
 document.getElementById('backToSelection').addEventListener('click',()=>{
  access.hidden=true;entry.hidden=false;document.getElementById('error').textContent='';
  document.getElementById('openInduction').focus();
@@ -112,8 +113,8 @@ document.getElementById('accessForm').addEventListener('submit',async e=>{
  if(!/^[A-Za-z0-9][A-Za-z0-9-]{0,24}$/.test(user)){box.textContent='Ingresa una nómina válida.';return;}
  const btn=e.target.querySelector('[type="submit"]');btn.disabled=true;box.textContent='Validando inscripción con Recursos Humanos…';
  try{
-  await UNE.login(user);
-  location.assign('./induccion.html');
+  if(selectedProgram==='mentori'){await MentoriUNE.login(user);location.assign('./mentori.html');}
+  else {await UNE.login(user);location.assign('./induccion.html');}
  }catch(err){box.textContent=err.message||'No se pudo validar la inscripción.';btn.disabled=false;}
 });
 </script>
